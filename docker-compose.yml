@@ -1,0 +1,42 @@
+name: garantias
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: garantias
+      POSTGRES_USER: garantias
+      POSTGRES_PASSWORD: garantias
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U garantias -d garantias"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/garantias
+      # Carga cinco casos de ejemplo si la tabla está vacía. Para empezar sin datos, ponga PERFIL= en un archivo .env
+      SPRING_PROFILES_ACTIVE: ${PERFIL-demo}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${PUERTO:-8088}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  datos:

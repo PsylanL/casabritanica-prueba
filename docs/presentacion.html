@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de garantías de repuestos. Presentación de la prueba técnica</title>
+<style>
+  :root {
+    --papel: #f3f1ec;
+    --tinta: #1c2024;
+    --grafito: #23282d;
+    --acero: #51606c;
+    --linea: #cfcac0;
+    --oxido: #b0401a;
+    --oxido-claro: #f6e3d9;
+    --verde: #2b6249;
+    --verde-claro: #dfece4;
+    --blanco: #fffefb;
+    --mono: Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(15px, min(1.45vw, 2.5vh), 32px); }
+  body {
+    margin: 0;
+    background: var(--grafito);
+    color: var(--tinta);
+    font-family: var(--sans);
+    line-height: 1.4;
+    overflow: hidden;
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+
+  /* Lámina */
+  .deck { position: fixed; inset: 0; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--papel);
+    overflow-y: auto;
+  }
+  .slide.is-active { display: flex; }
+  .franja {
+    flex: none;
+    height: 0.45rem;
+    background: repeating-linear-gradient(135deg, var(--grafito) 0 0.9rem, #d9a521 0.9rem 1.8rem);
+  }
+  .cabecera {
+    flex: none;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.7rem 3rem 0.6rem;
+    border-bottom: 1px solid var(--linea);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--acero);
+  }
+  .cuerpo {
+    flex: 1 0 auto;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 1.1rem;
+    padding: 1.4rem 3rem 3.2rem;
+  }
+  h2 { font-size: 2rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; max-width: 26em; }
+  .bajada { font-size: 1.05rem; color: var(--acero); max-width: 44em; }
+
+  /* Etiquetas de contraste */
+  .etiqueta {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+  }
+  .etiqueta.hoy { background: var(--oxido); color: #fff; }
+  .etiqueta.app { background: var(--verde); color: #fff; }
+  .etiqueta.cierre { background: var(--tinta); color: #fff; }
+
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; align-items: start; }
+  .dos.parejo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .col { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+
+  .bloque { border-left: 0.3rem solid var(--linea); padding: 0.15rem 0 0.15rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+  .bloque.hoy { border-color: var(--oxido); }
+  .bloque.app { border-color: var(--verde); }
+  .bloque p { font-size: 1rem; }
+  .bloque .fuerte { font-size: 1.15rem; font-weight: 600; }
+
+  .lista li { position: relative; padding-left: 1.1rem; margin-top: 0.4rem; font-size: 0.98rem; }
+  .lista li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.45rem; height: 0.45rem; background: var(--acero); }
+  .bloque.app .lista li::before { background: var(--verde); }
+  .bloque.hoy .lista li::before { background: var(--oxido); }
+  ol.lista { counter-reset: n; }
+  ol.lista li { counter-increment: n; padding-left: 1.7rem; }
+  ol.lista li::before { content: counter(n); background: none; top: 0; width: auto; height: auto; font-family: var(--mono); font-weight: 700; color: var(--oxido); }
+
+  code, .ref { font-family: var(--mono); font-size: 0.92em; background: #e7e3da; padding: 0.05em 0.35em; border-radius: 2px; white-space: nowrap; }
+  .nota-pie { font-size: 0.8rem; color: var(--acero); }
+
+  /* Portada */
+  .slide.portada { background: var(--grafito); color: #f3f1ec; }
+  .portada .cabecera { color: #a9b3bb; border-color: #3b434a; }
+  .portada h1 { font-size: 3.1rem; line-height: 1.08; letter-spacing: -0.015em; max-width: 14em; }
+  .portada .bajada { color: #c5ccd2; font-size: 1.25rem; }
+  .ficha { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+  .ficha span { font-family: var(--mono); font-size: 0.78rem; border: 1px solid #56606a; padding: 0.3rem 0.6rem; color: #dfe4e8; }
+
+  /* Hoja de cálculo ilustrativa */
+  .hoja { border: 1px solid var(--linea); background: var(--blanco); font-family: var(--mono); font-size: 0.72rem; }
+  .hoja .fila { display: grid; grid-template-columns: 1.6rem 1.2fr 1.2fr 1fr 0.9fr; border-top: 1px solid var(--linea); }
+  .hoja .fila:first-child { border-top: 0; background: #e7e3da; color: var(--acero); font-weight: 700; }
+  .hoja .fila > div { padding: 0.38rem 0.5rem; border-left: 1px solid var(--linea); min-height: 1.75rem; display: flex; align-items: center; }
+  .hoja .fila > div:first-child { border-left: 0; background: #e7e3da; color: var(--acero); justify-content: center; }
+  .barra { height: 0.5rem; width: 70%; background: #d4cfc5; border-radius: 1px; }
+  .barra.corta { width: 45%; }
+  .fila.repetida { background: var(--oxido-claro); }
+  .fila.repetida .barra { background: var(--oxido); }
+  .duda { color: var(--oxido); font-weight: 700; }
+
+  /* Capturas */
+  .captura { margin: 0; border: 1px solid #b9b3a7; background: var(--blanco); box-shadow: 0 0.35rem 0 #d9d4ca; }
+  .captura .marco { display: flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem; background: #e2ded5; border-bottom: 1px solid #b9b3a7; font-family: var(--mono); font-size: 0.66rem; color: var(--acero); }
+  .captura .marco i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #b9b3a7; }
+  .captura .marco b { margin-left: 0.4rem; font-weight: 400; }
+  .captura .vista { max-height: 56vh; overflow: hidden; }
+  .captura img { display: block; width: 100%; height: auto; }
+  .captura .pendiente { display: none; padding: 2.2rem 1rem; text-align: center; font-family: var(--mono); font-size: 0.78rem; color: var(--acero); }
+  .captura.sin-imagen img { display: none; }
+  .captura.sin-imagen .pendiente { display: block; }
+  .captura figcaption { padding: 0.4rem 0.6rem; font-size: 0.74rem; color: var(--acero); border-top: 1px solid var(--linea); }
+
+  /* Diagramas */
+  .flujo { display: flex; align-items: stretch; gap: 0.5rem; }
+  .flujo .grupo { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 0; min-width: 0; justify-content: center; }
+  .caja { border: 1.5px solid var(--tinta); background: var(--blanco); padding: 0.6rem 0.75rem; font-size: 0.85rem; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; }
+  .caja b { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acero); }
+  .caja.base { background: var(--grafito); color: #f3f1ec; border-color: var(--grafito); }
+  .caja.base b { color: #b8c1c8; }
+  .caja.base code { background: #3b434a; color: #fff; }
+  .caja.ok { border-color: var(--verde); background: var(--verde-claro); }
+  .caja.no { border-color: var(--oxido); background: var(--oxido-claro); }
+  .flecha { flex: none; width: 1.6rem; align-self: center; color: var(--acero); }
+  .flecha svg { display: block; width: 100%; height: auto; }
+
+  .tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  .tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-top: 0.25rem solid var(--acero); padding: 0.6rem 0.75rem; font-size: 0.82rem; }
+  .tarjeta h3 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+
+  .cierre-lista li { font-size: 1.5rem; font-weight: 600; line-height: 1.25; padding: 0.55rem 0 0.55rem 1.2rem; border-left: 0.3rem solid var(--verde); margin-top: 0.6rem; }
+  .pedido { background: var(--grafito); color: #f3f1ec; padding: 0.9rem 1.1rem; font-size: 1.1rem; max-width: 40em; }
+  .pedido code { background: #3b434a; color: #fff; }
+
+  /* Controles */
+  .controles {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.45rem 1rem;
+    font-family: var(--mono); font-size: 12px;
+    color: var(--acero);
+    background: rgba(243, 241, 236, 0.94);
+    border-top: 1px solid var(--linea);
+  }
+  .controles button {
+    font: inherit; color: var(--tinta); background: var(--blanco);
+    border: 1px solid #b9b3a7; border-radius: 2px;
+    padding: 0.3rem 0.7rem; min-height: 30px; cursor: pointer;
+  }
+  .controles button:focus-visible { outline: 2px solid var(--oxido); outline-offset: 1px; }
+  .controles .numero { margin-left: auto; font-weight: 700; color: var(--tinta); }
+  .controles .ayuda { display: none; }
+  .progreso { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--oxido); z-index: 6; transition: width 0.2s; }
+
+  /* Notas del presentador */
+  .slide .notas { display: none; }
+  .panel-notas {
+    position: fixed; left: 0; right: 0; bottom: 43px; z-index: 4;
+    max-height: 42vh; overflow-y: auto;
+    background: #14171a; color: #eef0f1;
+    padding: 0.9rem 1.4rem 1rem;
+    font-size: 16px; line-height: 1.5;
+    border-top: 3px solid #d9a521;
+    display: none;
+  }
+  .panel-notas.abierto { display: block; }
+  .panel-notas .tiempo { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #d9a521; margin-bottom: 0.4rem; }
+  .panel-notas p { margin-top: 0.45rem; max-width: 70em; }
+
+  @media (min-width: 900px) {
+    .controles .ayuda { display: inline; }
+  }
+
+  /* Teléfono */
+  @media (max-width: 760px) {
+    html { font-size: 15px; }
+    .cabecera { padding: 0.6rem 1.1rem; }
+    .cuerpo { padding: 1.1rem 1.1rem 4.5rem; justify-content: flex-start; }
+    h2 { font-size: 1.55rem; }
+    .portada h1 { font-size: 2.1rem; }
+    .portada .cuerpo { justify-content: center; }
+    .dos, .dos.parejo { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+    .tarjetas { grid-template-columns: minmax(0, 1fr); }
+    .flujo { flex-direction: column; }
+    .flecha { transform: rotate(90deg); }
+    .captura .vista { max-height: 46vh; }
+    .cierre-lista li { font-size: 1.2rem; }
+  }
+
+  /* Impresión: una lámina por página */
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    html { font-size: 11pt; }
+    body { background: #fff; overflow: visible; }
+    .deck { position: static; }
+    .slide, .slide.is-active {
+      position: relative; inset: auto;
+      display: flex;
+      height: 188mm; overflow: hidden;
+      break-after: page; page-break-after: always;
+      break-inside: avoid;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .cuerpo { padding-bottom: 1.4rem; }
+    .captura .vista { max-height: 95mm; }
+    .controles, .progreso, .panel-notas { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck">
+
+  <!-- 1. Portada -->
+  <section class="slide portada" aria-label="Portada">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Prueba técnica</span><span>Garantías de repuestos</span></div>
+    <div class="cuerpo">
+      <h1>Control de garantías de repuestos</h1>
+      <p class="bajada">Lo que pasa hoy con el Excel y lo que cambia con la aplicación.</p>
+      <div class="ficha">
+        <span>Angular 22</span>
+        <span>Java 21 + Spring Boot 4.2</span>
+        <span>PostgreSQL 17</span>
+        <span>docker compose up</span>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="20 s">
+      <p>Salude y diga su nombre.</p>
+      <p>Diga en una frase de qué trata. Ustedes describieron tres problemas con las garantías de repuestos. Voy a mostrar cada problema y lo que hace la aplicación con él.</p>
+      <p>Avise que al final hay cinco supuestos que necesita confirmar con ellos.</p>
+    </aside>
+  </section>
+
+  <!-- 2. Lo que es -->
+  <section class="slide" aria-label="La situación de hoy">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>El punto de partida</span></div>
+    <div class="cuerpo">
+      <div><span class="etiqueta hoy">Hoy</span></div>
+      <h2>Las garantías de repuestos viven en un Excel</h2>
+      <div class="dos parejo">
+        <div class="col">
+          <div class="bloque hoy">
+            <ul class="lista">
+              <li>Se aceptan reclamos de repuestos que ya están fuera de garantía.</li>
+              <li>El mismo repuesto se reclama dos veces.</li>
+              <li>Nadie sabe en qué estado está cada caso.</li>
+            </ul>
+          </div>
+          <p class="nota-pie">Estos son los tres problemas del mensaje que ustedes enviaron.</p>
+        </div>
+        <div class="hoja" role="img" aria-label="Ilustración de una hoja de cálculo. Dos filas iguales están resaltadas y la columna de estado tiene signos de pregunta.">
+          <div class="fila"><div></div><div>Factura</div><div>Repuesto</div><div>Fecha</div><div>Estado</div></div>
+          <div class="fila"><div>1</div><div><span class="barra"></span></div><div><span class="barra corta"></span></div><div><span class="barra"></span></div><div class="duda">?</div></div>
+          <div class="fila repetida"><div>2</div><div><span class="barra"></span></div><div><span class="barra"></span></div><div><span class="barra corta"></span></div><div class="duda">?</div></div>
+          <div class="fila"><div>3</div><div><span class="barra corta"></span></div><div><span class="barra"></span></div><div><span class="barra"></span></div><div class="duda">?</div></div>
+          <div class="fila repetida"><div>4</div><div><span class="barra"></span></div><div><span class="barra"></span></div><div><span class="barra corta"></span></div><div class="duda">?</div></div>
+          <div class="fila"><div>5</div><div><span class="barra"></span></div><div><span class="barra corta"></span></div><div><span class="barra"></span></div><div class="duda">?</div></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="40 s">
+      <p>Lea los tres problemas con las palabras del cliente. No agregue causas ni cifras. El mensaje no las trae.</p>
+      <p>Pregunte si el resumen es correcto. Si el jefe de repuestos está en la sala, diríjase a él.</p>
+      <p>La hoja de la derecha es una ilustración. No son datos reales.</p>
+    </aside>
+  </section>
+
+  <!-- 3. Lo que podría ser -->
+  <section class="slide" aria-label="Lo que se pidió y lo que se construyó">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>El pedido</span></div>
+    <div class="cuerpo">
+      <div><span class="etiqueta app">Con la aplicación</span></div>
+      <h2>Lo que ustedes pidieron está en tres pantallas</h2>
+      <div class="dos">
+        <div class="col">
+          <div class="bloque app">
+            <ul class="lista">
+              <li>Registrar una solicitud de garantía.</li>
+              <li>Bloquearla si el repuesto está fuera de garantía o si ese repuesto de esa factura ya se reclamó.</li>
+              <li>Aprobar o rechazar, y decir quién debe aprobar.</li>
+              <li>Listar las solicitudes y filtrarlas por estado.</li>
+            </ul>
+          </div>
+          <p class="nota-pie">Las pantallas son el listado, la solicitud nueva y el detalle del caso. El alcance era de 2 horas, sin login y con una interfaz simple.</p>
+        </div>
+        <figure class="captura">
+          <div class="marco"><i></i><i></i><i></i><b>Listado de solicitudes</b></div>
+          <div class="vista">
+            <img src="capturas/listado.png" alt="Pantalla de listado de solicitudes de garantía, con el estado de cada caso y los filtros" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/listado.png</div>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="45 s">
+      <p>Recorra los cuatro puntos del pedido. Cada uno aparece en las tres láminas que siguen.</p>
+      <p>Señale la captura. Es la pantalla de entrada, el listado con el estado de cada caso.</p>
+      <p>Mencione el alcance. Dos horas, sin login, interfaz simple. Eso explica lo que quedó por fuera.</p>
+    </aside>
+  </section>
+
+  <!-- 4. Contraste 1 -->
+  <section class="slide" aria-label="Garantía vencida">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 1 de 3</span></div>
+    <div class="cuerpo">
+      <h2>La garantía vencida la bloquea el servidor</h2>
+      <div class="dos">
+        <div class="col">
+          <div class="bloque hoy">
+            <span class="etiqueta hoy" style="align-self:flex-start">Hoy</span>
+            <p class="fuerte">Se aceptan reclamos de repuestos que ya están fuera de garantía.</p>
+          </div>
+          <div class="bloque app">
+            <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
+            <ul class="lista">
+              <li>La garantía es de 12 meses, y de 6 para baterías.</li>
+              <li>El formulario le pide a la API la fecha de vencimiento y el aprobador. Los muestra antes de guardar.</li>
+              <li>"Hoy" es la fecha de Colombia, aunque el servidor trabaje en UTC.</li>
+              <li>El día del vencimiento todavía está cubierto.</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="captura">
+          <div class="marco"><i></i><i></i><i></i><b>Solicitud nueva</b></div>
+          <div class="vista">
+            <img src="capturas/nueva.png" alt="Formulario de solicitud nueva, que muestra la fecha de vencimiento de la garantía y quién debe aprobar antes de guardar" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/nueva.png</div>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="50 s">
+      <p>Primero el problema. Hoy se aceptan repuestos fuera de garantía.</p>
+      <p>Luego el cambio. La regla vive solo en el backend. El formulario no calcula nada. Le pregunta a la API y muestra la respuesta antes de guardar.</p>
+      <p>Para el equipo técnico, explique la fecha. El servidor puede estar en UTC, pero "hoy" se calcula con la fecha de Colombia. El último día de garantía cuenta como cubierto.</p>
+    </aside>
+  </section>
+
+  <!-- 5. Contraste 2 -->
+  <section class="slide" aria-label="Reclamo repetido">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 2 de 3</span></div>
+    <div class="cuerpo">
+      <h2>El reclamo repetido lo impide la base de datos</h2>
+      <div class="dos parejo">
+        <div class="bloque hoy">
+          <span class="etiqueta hoy" style="align-self:flex-start">Hoy</span>
+          <p class="fuerte">El mismo repuesto se reclama dos veces.</p>
+        </div>
+        <div class="bloque app">
+          <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
+          <ul class="lista">
+            <li>Una restricción única cubre el número de factura normalizado y la referencia del repuesto.</li>
+            <li><span class="ref">FV-1023</span> y <span class="ref">fv 1023</span> son la misma factura.</li>
+            <li>El error enlaza al caso que ya existe, por ejemplo <span class="ref">GAR-0001</span>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="flujo" role="img" aria-label="Diagrama. Dos personas guardan al mismo tiempo el mismo repuesto de la misma factura. La restricción única de PostgreSQL deja pasar una sola solicitud. La otra recibe un error con el enlace al caso existente.">
+        <div class="grupo">
+          <div class="caja"><b>Persona A guarda</b><span>Factura <code>FV-1023</code>, mismo repuesto</span></div>
+          <div class="caja"><b>Persona B guarda</b><span>Factura <code>fv 1023</code>, mismo repuesto</span></div>
+        </div>
+        <div class="flecha" aria-hidden="true"><svg viewBox="0 0 32 16"><path d="M0 8h26M20 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="grupo">
+          <div class="caja base"><b>PostgreSQL</b><span>Restricción única sobre factura normalizada y referencia</span></div>
+        </div>
+        <div class="flecha" aria-hidden="true"><svg viewBox="0 0 32 16"><path d="M0 8h26M20 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="grupo">
+          <div class="caja ok"><b>Una se guarda</b><span>Se crea el caso <code>GAR-0001</code></span></div>
+          <div class="caja no"><b>La otra se bloquea</b><span>Recibe el enlace a <code>GAR-0001</code></span></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="50 s">
+      <p>Primero el problema. El mismo repuesto se reclama dos veces.</p>
+      <p>La regla es una restricción única en la base de datos. Por eso funciona aunque dos personas guarden al mismo tiempo.</p>
+      <p>Muestre el ejemplo de la factura. El número se normaliza antes de comparar.</p>
+      <p>Para el jefe de repuestos. Quien intenta repetir el reclamo ve el caso anterior con un enlace.</p>
+    </aside>
+  </section>
+
+  <!-- 6. Contraste 3 -->
+  <section class="slide" aria-label="Estado de cada caso">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 3 de 3</span></div>
+    <div class="cuerpo">
+      <h2>Cada caso muestra su estado y quién debe decidir</h2>
+      <div class="dos">
+        <div class="col">
+          <div class="bloque hoy">
+            <span class="etiqueta hoy" style="align-self:flex-start">Hoy</span>
+            <p class="fuerte">Nadie sabe en qué estado está cada caso.</p>
+          </div>
+          <div class="bloque app">
+            <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
+            <ul class="lista">
+              <li>Hasta $2.000.000 aprueba el jefe de repuestos. Por encima aprueba la gerencia general. Un valor de $2.000.000 exactos va al jefe de repuestos.</li>
+              <li>Un rechazo exige un motivo.</li>
+              <li>La decisión es un solo UPDATE condicional. Dos decisiones simultáneas no se sobrescriben.</li>
+              <li>El listado filtra por estado y por quién debe aprobar. Busca por caso, factura, repuesto, documento o nombre.</li>
+              <li>La exportación a CSV abre bien en Excel en español.</li>
+            </ul>
+          </div>
+        </div>
+        <figure class="captura">
+          <div class="marco"><i></i><i></i><i></i><b>Detalle del caso</b></div>
+          <div class="vista">
+            <img src="capturas/detalle.png" alt="Pantalla de detalle de un caso de garantía, con su estado, quién debe aprobar y las acciones de aprobar o rechazar" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/detalle.png</div>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="50 s">
+      <p>Primero el problema. Nadie sabe el estado de cada caso.</p>
+      <p>La aplicación dice quién debe aprobar según el valor. Aclare el límite. Dos millones exactos van al jefe de repuestos.</p>
+      <p>Para el equipo técnico. La decisión es un UPDATE condicional, así dos personas no pueden aprobar y rechazar el mismo caso a la vez.</p>
+      <p>La búsqueda, el filtro por aprobador y el CSV no estaban en el pedido. Dígalo en una frase y siga.</p>
+    </aside>
+  </section>
+
+  <!-- 7. Contraste 4: el equipo -->
+  <section class="slide" aria-label="Stack y decisiones técnicas">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Para el equipo técnico</span></div>
+    <div class="cuerpo">
+      <h2>Está hecha con el stack que su equipo ya usa</h2>
+      <div class="dos parejo">
+        <div class="bloque hoy">
+          <span class="etiqueta hoy" style="align-self:flex-start">Hoy</span>
+          <p>Su equipo trabaja con Angular, Spring Boot o FastAPI, y PostgreSQL.</p>
+        </div>
+        <div class="bloque app">
+          <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
+          <p>Su equipo puede revisarla y mantenerla. Todo arranca con <code>docker compose up</code>.</p>
+        </div>
+      </div>
+      <div class="flujo" role="img" aria-label="Diagrama de arquitectura. El frontend en Angular 22 con tres pantallas llama a una API REST en Java 21 y Spring Boot 4.2, donde viven las reglas de negocio. La API guarda en PostgreSQL 17, que tiene la restricción única.">
+        <div class="caja"><b>Frontend</b><span>Angular 22, tres pantallas</span></div>
+        <div class="flecha" aria-hidden="true"><svg viewBox="0 0 32 16"><path d="M0 8h26M20 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="caja base"><b>API REST</b><span>Java 21 + Spring Boot 4.2. Aquí viven las reglas de negocio</span></div>
+        <div class="flecha" aria-hidden="true"><svg viewBox="0 0 32 16"><path d="M0 8h26M20 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="caja"><b>Base de datos</b><span>PostgreSQL 17, con la restricción única</span></div>
+      </div>
+      <div class="tarjetas">
+        <div class="tarjeta"><h3>Spring Boot y no FastAPI</h3>Los tipos estrictos y las transacciones integradas sirven para aprobaciones y dinero. Spring Security permite agregar login después. FastAPI habría sido menos código.</div>
+        <div class="tarjeta"><h3>SQL directo, sin JPA</h3>Hay una sola tabla. El SQL muestra las reglas a la vista. La restricción única de PostgreSQL hace cumplir la regla principal, y varios concesionarios podrían compartir la base.</div>
+        <div class="tarjeta"><h3>Historia y pruebas</h3>Cada solicitud guarda los meses, el vencimiento y el aprobador que se aplicaron. Un cambio de política no altera casos anteriores. Las pruebas cubren los límites de fecha y valor, y los casos simultáneos corren contra un PostgreSQL real.</div>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="60 s">
+      <p>Esta lámina es para el equipo técnico. Si la audiencia es solo de negocio, lea el título y el diagrama y siga.</p>
+      <p>La razón del stack es una sola. Es el que ustedes ya usan, así lo pueden revisar y mantener.</p>
+      <p>Reconozca el costo. FastAPI habría sido menos código. Spring Boot se eligió por los tipos, las transacciones y el camino hacia el login.</p>
+      <p>Cierre con las pruebas. Los casos simultáneos se prueban contra un PostgreSQL real.</p>
+    </aside>
+  </section>
+
+  <!-- 8. Contraste 5: límites y supuestos -->
+  <section class="slide" aria-label="Límites, pendientes y supuestos por confirmar">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Límites y supuestos</span></div>
+    <div class="cuerpo">
+      <h2>Lo que falta y lo que necesito confirmar con ustedes</h2>
+      <div class="dos parejo">
+        <div class="col">
+          <div class="bloque hoy">
+            <span class="etiqueta hoy" style="align-self:flex-start">Hoy, en esta versión</span>
+            <p class="fuerte">No hay login. Cada persona declara su rol y su nombre.</p>
+          </div>
+          <div class="bloque app">
+            <span class="etiqueta app" style="align-self:flex-start">Lo que sigue</span>
+            <ul class="lista">
+              <li>Login y roles.</li>
+              <li>Importar el Excel anterior.</li>
+              <li>Adjuntar fotos.</li>
+              <li>Notificar al aprobador.</li>
+              <li>Paginación.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <span class="etiqueta cierre" style="align-self:flex-start">Supuestos por confirmar</span>
+          <ol class="lista">
+            <li>Un rechazo es definitivo. También bloquea un reclamo nuevo de ese repuesto.</li>
+            <li>Una factura con dos repuestos idénticos permite un solo reclamo.</li>
+            <li>El límite de $2.000.000 aplica al valor tal como se digita, con IVA incluido.</li>
+            <li>Los números de factura no se repiten entre concesionarios.</li>
+            <li>La garantía se verifica con la fecha de registro de la solicitud.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="50 s">
+      <p>Diga el límite sin rodeos. No hay login, así que el rol y el nombre los declara cada persona. Era parte del alcance.</p>
+      <p>Nombre los cinco pendientes sin detenerse en cada uno.</p>
+      <p>Dedique el tiempo a los supuestos. Son decisiones de negocio que usted tomó para poder terminar. Léalos uno por uno y pida que los corrijan.</p>
+    </aside>
+  </section>
+
+  <!-- 9. Nueva situación y pedido -->
+  <section class="slide" aria-label="Cierre">
+    <div class="franja"></div>
+    <div class="cabecera"><span>Garantías de repuestos</span><span>Cierre</span></div>
+    <div class="cuerpo">
+      <div><span class="etiqueta cierre">Con la aplicación en uso</span></div>
+      <h2>Los tres problemas del Excel tienen una regla que los atiende</h2>
+      <ul class="cierre-lista">
+        <li>Un repuesto fuera de garantía no se registra.</li>
+        <li>Un repuesto de una factura se reclama una sola vez.</li>
+        <li>Cada caso muestra su estado y quién debe decidir.</li>
+      </ul>
+      <p class="pedido">Para seguir, les pido confirmar o corregir los cinco supuestos. Pueden probarla con <code>docker compose up</code>.</p>
+    </div>
+    <aside class="notas" data-tiempo="25 s">
+      <p>Lea las tres frases. Son los tres problemas de la segunda lámina, ahora resueltos por una regla del sistema.</p>
+      <p>Termine con el pedido. Confirmar o corregir los cinco supuestos.</p>
+      <p>Ofrezca la demostración en vivo y abra las preguntas. Si piden volver a los supuestos, presione la flecha izquierda una vez.</p>
+    </aside>
+  </section>
+
+</main>
+
+<div class="panel-notas" id="panelNotas" aria-live="polite"></div>
+
+<nav class="controles" aria-label="Navegación de la presentación">
+  <button type="button" id="btnAnterior" aria-label="Lámina anterior">Anterior</button>
+  <button type="button" id="btnSiguiente" aria-label="Lámina siguiente">Siguiente</button>
+  <button type="button" id="btnNotas" aria-pressed="false">Notas</button>
+  <span class="ayuda">Flechas para avanzar. N para las notas. Total sugerido 6 min 30 s.</span>
+  <span class="numero" id="numero"></span>
+</nav>
+<div class="progreso" id="progreso"></div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var numero = document.getElementById('numero');
+  var progreso = document.getElementById('progreso');
+  var panel = document.getElementById('panelNotas');
+  var btnNotas = document.getElementById('btnNotas');
+  var actual = 0;
+
+  function dosCifras(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function mostrar(n) {
+    actual = Math.max(0, Math.min(total - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('is-active', k === actual); });
+    numero.textContent = dosCifras(actual + 1) + ' / ' + dosCifras(total);
+    progreso.style.width = ((actual + 1) / total * 100) + '%';
+    var notas = slides[actual].querySelector('.notas');
+    panel.innerHTML = notas
+      ? '<div class="tiempo">Notas de la lámina ' + (actual + 1) + '. Duración sugerida ' + notas.getAttribute('data-tiempo') + '</div>' + notas.innerHTML
+      : '';
+    slides[actual].scrollTop = 0;
+    try { history.replaceState(null, '', '#' + (actual + 1)); } catch (e) {}
+  }
+
+  function siguiente() { mostrar(actual + 1); }
+  function anterior() { mostrar(actual - 1); }
+  function alternarNotas() {
+    var abierto = panel.classList.toggle('abierto');
+    btnNotas.setAttribute('aria-pressed', abierto ? 'true' : 'false');
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); siguiente(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); anterior(); }
+    else if (k === 'Home') { mostrar(0); }
+    else if (k === 'End') { mostrar(total - 1); }
+    else if (k === 'n' || k === 'N') { alternarNotas(); }
+  });
+
+  document.getElementById('btnSiguiente').addEventListener('click', siguiente);
+  document.getElementById('btnAnterior').addEventListener('click', anterior);
+  btnNotas.addEventListener('click', alternarNotas);
+
+  /* Clic: tercio izquierdo retrocede, el resto avanza */
+  document.getElementById('deck').addEventListener('click', function (e) {
+    if (e.target.closest('a, button')) { return; }
+    if (String(window.getSelection())) { return; }
+    if (e.clientX < window.innerWidth / 3) { anterior(); } else { siguiente(); }
+  });
+
+  /* Deslizar en pantallas táctiles */
+  var x0 = null, y0 = null;
+  document.addEventListener('touchstart', function (e) {
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) { return; }
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) { siguiente(); } else { anterior(); }
+    }
+  }, { passive: true });
+
+  /* Marca las capturas que fallaron antes de que este script cargara */
+  Array.prototype.forEach.call(document.querySelectorAll('.captura img'), function (img) {
+    if (img.complete && img.naturalWidth === 0) { img.closest('.captura').classList.add('sin-imagen'); }
+  });
+
+  var inicial = parseInt(location.hash.replace('#', ''), 10);
+  mostrar(isNaN(inicial) ? 0 : inicial - 1);
+})();
+</script>
+</body>
+</html>

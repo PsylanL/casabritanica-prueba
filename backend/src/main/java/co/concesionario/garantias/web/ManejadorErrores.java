@@ -1,0 +1,71 @@
+package co.concesionario.garantias.web;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import co.concesionario.garantias.dominio.ReglaIncumplida;
+import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+/** Los errores salen como ProblemDetail (RFC 9457), con un "codigo" que el frontend puede leer. */
+@RestControllerAdvice
+class ManejadorErrores extends ResponseEntityExceptionHandler {
+
+	@ExceptionHandler
+	ProblemDetail reglaIncumplida(ReglaIncumplida e) {
+		HttpStatus estado = switch (e.codigo()) {
+			case MOTIVO_REQUERIDO -> HttpStatus.BAD_REQUEST;
+			case APROBADOR_INCORRECTO -> HttpStatus.FORBIDDEN;
+			case SOLICITUD_NO_EXISTE -> HttpStatus.NOT_FOUND;
+			case PIEZA_YA_RECLAMADA, SOLICITUD_YA_DECIDIDA -> HttpStatus.CONFLICT;
+			case FECHA_FACTURA_FUTURA, GARANTIA_VENCIDA -> HttpStatus.UNPROCESSABLE_CONTENT;
+		};
+		ProblemDetail problema = problema(estado, e.codigo().name(), e.getMessage());
+		e.existente()
+			.ifPresent(s -> problema.setProperty("solicitudExistente", Map.of("id", s.id(), "numero", s.numero())));
+		return problema;
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		Map<String, String> errores = new LinkedHashMap<>();
+		e.getBindingResult().getFieldErrors().forEach(c -> errores.putIfAbsent(c.getField(), c.getDefaultMessage()));
+		ProblemDetail problema = problema(status, "DATOS_INVALIDOS", "Revise los campos marcados.");
+		problema.setProperty("errores", errores);
+		return handleExceptionInternal(e, problema, headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException e,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		return handleExceptionInternal(e,
+				problema(status, "DATOS_INVALIDOS", "La petición tiene un dato con formato inválido."), headers,
+				status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleTypeMismatch(TypeMismatchException e, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		return handleExceptionInternal(e,
+				problema(status, "DATOS_INVALIDOS", "Un parámetro de la dirección tiene un valor inválido."), headers,
+				status, request);
+	}
+
+	private static ProblemDetail problema(HttpStatusCode estado, String codigo, String detalle) {
+		ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, detalle);
+		problema.setProperty("codigo", codigo);
+		return problema;
+	}
+
+}

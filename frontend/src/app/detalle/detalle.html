@@ -1,0 +1,88 @@
+@if (errorCarga(); as mensaje) {
+  <p class="aviso" role="alert">{{ mensaje }} <a routerLink="/solicitudes">Volver al listado</a></p>
+} @else if (solicitud.hasValue()) {
+  @let s = solicitud.value();
+  <div class="encabezado">
+    <h1>
+      {{ s.numero }} <span class="estado" [class]="s.estado">{{ nombreEstado[s.estado] }}</span>
+    </h1>
+    <a routerLink="/solicitudes">Volver al listado</a>
+  </div>
+
+  @if (aviso(); as mensaje) {
+    <p class="aviso" role="alert">{{ mensaje }}</p>
+  }
+
+  <div class="columnas">
+    <section class="panel">
+      <h2>Datos de la solicitud</h2>
+      <dl>
+        <dt>Cliente</dt>
+        <dd>{{ s.clienteNombre }}, documento {{ s.clienteDocumento }}</dd>
+        <dt>Factura</dt>
+        <dd>{{ s.facturaNumero }} del {{ s.facturaFecha | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Pieza</dt>
+        <dd>{{ s.piezaReferencia }} ({{ nombreTipo[s.piezaTipo] }})</dd>
+        <dt>Valor</dt>
+        <dd>{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+        <dt>Garantía</dt>
+        <dd>{{ s.mesesGarantia }} meses, hasta el {{ s.garantiaVence | date: 'dd/MM/yyyy' }}</dd>
+        <dt>Falla</dt>
+        <dd class="parrafo">{{ s.descripcionFalla }}</dd>
+        <dt>Registrada</dt>
+        <dd>{{ s.creadoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      @if (s.estado === 'PENDIENTE') {
+        <h2>La debe aprobar: {{ nombreAprobador[s.aprobador] }}</h2>
+        <form [formGroup]="formulario">
+          <app-campo etiqueta="Su cargo" [error]="errores()['rol']">
+            <select formControlName="rol">
+              <option value="" disabled>Elija su cargo</option>
+              <option value="JEFE_REPUESTOS">Jefe de repuestos</option>
+              <option value="GERENCIA">Gerencia</option>
+            </select>
+          </app-campo>
+          <app-campo etiqueta="Su nombre" [error]="errores()['nombre']">
+            <input formControlName="nombre" maxlength="120" autocomplete="name" />
+          </app-campo>
+          <app-campo etiqueta="Motivo, si la rechaza" [error]="errores()['motivo']">
+            <textarea formControlName="motivo" rows="3" maxlength="1000"></textarea>
+          </app-campo>
+          <div class="acciones">
+            <button
+              class="boton principal"
+              type="button"
+              [disabled]="enviando()"
+              (click)="decidir('APROBAR', s)"
+            >
+              Aprobar
+            </button>
+            <button
+              class="boton peligro"
+              type="button"
+              [disabled]="enviando()"
+              (click)="decidir('RECHAZAR', s)"
+            >
+              Rechazar
+            </button>
+          </div>
+        </form>
+      } @else {
+        <h2>Decisión</h2>
+        <p>
+          {{ nombreEstado[s.estado] }} por <strong>{{ s.decididoPor }}</strong> ({{
+            nombreAprobador[s.aprobador]
+          }}) el {{ s.decididoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}.
+        </p>
+        @if (s.motivoRechazo) {
+          <p class="parrafo"><strong>Motivo:</strong> {{ s.motivoRechazo }}</p>
+        }
+      }
+    </section>
+  </div>
+} @else {
+  <p class="suave">Cargando la solicitud</p>
+}

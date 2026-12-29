@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: garantias
+  datasource:
+    url: jdbc:postgresql://localhost:5432/garantias
+    username: garantias
+    password: garantias
+  mvc:
+    format:
+      date: iso
+  jackson:
+    deserialization:
+      # Sin esto, 2000000.99 se truncaría a 2000000 y cambiaría de aprobador.
+      accept-float-as-int: false
+
+garantias:
+  zona-horaria: America/Bogota
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

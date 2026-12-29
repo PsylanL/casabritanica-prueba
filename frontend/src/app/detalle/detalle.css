@@ -1,0 +1,43 @@
+.columnas {
+  display: grid;
+  grid-template-columns: 1fr 22rem;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.6rem 1rem;
+  margin: 0;
+}
+
+dt {
+  color: var(--tinta-suave);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.parrafo {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.acciones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+@media (max-width: 800px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,161 @@
+:root {
+  --tinta: #1c2430;
+  --tinta-suave: #566173;
+  --linea: #d5dae1;
+  --fondo: #f3f5f7;
+  --papel: #ffffff;
+  --acento: #1b4f82;
+  --acento-oscuro: #143c63;
+  --pendiente: #7a4b00;
+  --pendiente-fondo: #fdf0d5;
+  --aprobada: #1c5e34;
+  --aprobada-fondo: #dff2e4;
+  --rechazada: #97231c;
+  --rechazada-fondo: #fbe3e1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font:
+    16px/1.5 system-ui,
+    'Segoe UI',
+    sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+a {
+  color: var(--acento);
+}
+
+:focus-visible {
+  outline: 3px solid #6ba3d6;
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input:not([type='radio']),
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #8e99a8;
+  border-radius: 4px;
+  background: var(--papel);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel {
+  padding: 1.25rem;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel);
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--acento);
+  border-radius: 4px;
+  background: var(--papel);
+  color: var(--acento);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: #e8f0f8;
+}
+
+.boton.principal {
+  background: var(--acento);
+  color: #fff;
+}
+
+.boton.principal:hover {
+  background: var(--acento-oscuro);
+}
+
+.boton.peligro {
+  border-color: var(--rechazada);
+  color: var(--rechazada);
+}
+
+.boton.peligro:hover {
+  background: var(--rechazada-fondo);
+}
+
+.boton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.estado {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.estado.PENDIENTE {
+  background: var(--pendiente-fondo);
+  color: var(--pendiente);
+}
+
+.estado.APROBADA {
+  background: var(--aprobada-fondo);
+  color: var(--aprobada);
+}
+
+.estado.RECHAZADA,
+.aviso {
+  background: var(--rechazada-fondo);
+  color: var(--rechazada);
+}
+
+.aviso {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--rechazada);
+}
+
+.aviso a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.suave {
+  color: var(--tinta-suave);
+}

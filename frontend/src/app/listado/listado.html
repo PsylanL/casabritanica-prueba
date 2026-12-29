@@ -1,0 +1,97 @@
+<div class="encabezado">
+  <h1>Solicitudes de garantía</h1>
+  <a class="boton principal" routerLink="/solicitudes/nueva">Nueva solicitud</a>
+</div>
+
+<nav class="pestanas" aria-label="Filtrar por estado">
+  @for (pestana of pestanas; track pestana.nombre) {
+    <a
+      routerLink="/solicitudes"
+      [queryParams]="{ estado: pestana.estado }"
+      queryParamsHandling="merge"
+      [class.activa]="(estado() ?? null) === pestana.estado"
+      [attr.aria-current]="(estado() ?? null) === pestana.estado ? 'page' : null"
+      >{{ pestana.nombre }}</a
+    >
+  }
+</nav>
+
+<div class="filtros">
+  <input
+    #busqueda
+    type="search"
+    aria-label="Buscar"
+    placeholder="Buscar por caso, cliente, documento, factura o pieza"
+    [value]="texto() ?? ''"
+    (input)="buscar(busqueda.value)"
+  />
+  <select
+    #quien
+    aria-label="Quién debe aprobar"
+    [value]="aprobador() ?? ''"
+    (change)="filtrar({ aprobador: quien.value || null })"
+  >
+    <option value="">Cualquier aprobador</option>
+    <option value="JEFE_REPUESTOS">Jefe de repuestos</option>
+    <option value="GERENCIA">Gerencia</option>
+  </select>
+  <a class="boton" [href]="enlaceCsv()" download>Exportar a Excel</a>
+</div>
+
+@if (error(); as mensaje) {
+  <p class="aviso" role="alert">
+    {{ mensaje }}
+    <button class="boton" type="button" (click)="solicitudes.reload()">Reintentar</button>
+  </p>
+} @else if (solicitudes.hasValue()) {
+  @if (solicitudes.value().length > 0) {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Caso</th>
+            <th>Cliente</th>
+            <th>Pieza</th>
+            <th class="numero">Valor</th>
+            <th>Garantía hasta</th>
+            <th>Debe aprobar</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of solicitudes.value(); track s.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/solicitudes', s.id]">{{ s.numero }}</a>
+              </td>
+              <td>
+                {{ s.clienteNombre }}<br /><span class="suave">{{ s.clienteDocumento }}</span>
+              </td>
+              <td>
+                {{ s.piezaReferencia }}<br /><span class="suave"
+                  >Factura {{ s.facturaNumero }}</span
+                >
+              </td>
+              <td class="numero">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+              <td>{{ s.garantiaVence | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ nombreAprobador[s.aprobador] }}</td>
+              <td>
+                <span class="estado" [class]="s.estado">{{ nombreEstado[s.estado] }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (hayFiltros()) {
+    <p class="panel">
+      Ninguna solicitud cumple estos filtros. <a routerLink="/solicitudes">Quitar filtros</a>
+    </p>
+  } @else {
+    <p class="panel">
+      Todavía no hay solicitudes. <a routerLink="/solicitudes/nueva">Registre la primera</a>
+    </p>
+  }
+} @else {
+  <p class="suave">Cargando solicitudes</p>
+}
