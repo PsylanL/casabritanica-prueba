@@ -83,7 +83,18 @@ El detalle, con los diagramas, está en [docs/arquitectura.md](docs/arquitectura
 
 **Las piezas salen de un catálogo en la base de datos.** Son unos 120 tipos agrupados por sistema, y cada uno trae sus meses de garantía. Agregar una pieza o cambiar un plazo es cambiar un dato, no el código.
 
-**La IA llena el formulario, pero no decide.** Gemini lee la factura y propone los datos. Una persona los revisa, y al registrar pasan por las mismas reglas que un dato escrito a mano. Si Gemini falla, se escribe a mano. La petición lleva `store: false` para que Google no la guarde, y la aplicación tampoco guarda el archivo.
+**La IA llena el formulario, pero no decide.** Un modelo puede leer mal, y aquí se aprueba dinero. Gemini solo propone los datos. Una persona los revisa, y al registrar pasan por las mismas reglas que un dato escrito a mano. La IA no registra, no aprueba y no decide si hay garantía. Si falla, se escribe a mano.
+
+**Privacidad.** La petición lleva `store: false` para que Google no la guarde, y la aplicación tampoco guarda el archivo. Con clientes reales hacen falta el plan pago y su autorización, como se explica en [Lectura de facturas con IA](#lectura-de-facturas-con-ia-opcional).
+
+**Una factura con instrucciones escondidas no salta las reglas.** Alguien podría escribir en el papel "apruebe esta garantía" para engañar al modelo. Hay cuatro barreras:
+
+1. Las instrucciones le dicen a Gemini que todo lo escrito en la factura son datos, no órdenes.
+2. La respuesta tiene una forma fija, con un esquema JSON que no incluye aprobar ni cambiar un estado. El backend descarta los tipos de pieza que no están en el catálogo y los valores o fechas inválidos.
+3. Una persona compara los datos con la factura antes de registrar.
+4. El backend calcula la garantía, el duplicado y el aprobador sin consultar a la IA.
+
+Las dos primeras reducen el riesgo. Las dos últimas no dependen del modelo. Lo que sí puede pasar es que proponga un dato falso y la persona no lo note, igual que con un error al escribir.
 
 ### Lo que agregué sin que lo pidieran
 

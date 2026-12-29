@@ -80,6 +80,22 @@ sequenceDiagram
 
 La lectura no toca la base de datos ni conoce las reglas. Todo está en `LectorGemini`, así que cambiar de proveedor es cambiar esa clase. La clave vive en el backend y nunca llega al navegador.
 
+### Qué pasa si la factura intenta engañar a la IA
+
+El contenido de la factura no es confiable: cualquiera puede escribir una orden en el papel. El diseño supone que el modelo puede caer, y por eso no le da ninguna capacidad de actuar.
+
+| Barrera | Dónde | Depende del modelo |
+|---|---|---|
+| El texto de la factura se trata como datos, no como instrucciones | `INSTRUCCIONES` en `LectorGemini` | Sí |
+| Respuesta con esquema JSON fijo, sin herramientas ni campos de estado o aprobación | `ESQUEMA` en `LectorGemini` | No |
+| Se descartan tipos fuera del catálogo, valores no positivos y fechas inválidas | `interpretar` en `LectorGemini` | No |
+| Una persona revisa y es quien envía el formulario | `lector-factura` y `nueva` | No |
+| Garantía, duplicado y aprobador se calculan sin la IA | `ServicioSolicitudes` y PostgreSQL | No |
+
+Se probó con una factura ficticia que ordenaba cambiar la fecha, el valor y el tipo de pieza, y aprobar el caso. Gemini devolvió los datos reales. Fue una sola prueba manual, así que no demuestra que siempre resista. Lo que protege las reglas son las barreras que no dependen del modelo.
+
+El riesgo que queda es un dato falso pero creíble, por ejemplo otra fecha, que la persona no compare con el papel. Traer la factura desde el ERP lo elimina.
+
 ## Estados
 
 ```mermaid
