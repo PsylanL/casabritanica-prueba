@@ -41,9 +41,15 @@ class ControladorSolicitudes {
 		this.reloj = reloj;
 	}
 
+	@Operation(summary = "Lista el catálogo de tipos de pieza, con los meses de garantía de cada uno")
+	@GetMapping("/tipos-pieza")
+	List<TipoPieza> tiposDePieza() {
+		return servicio.tiposDePieza();
+	}
+
 	@Operation(summary = "Calcula hasta cuándo cubre la garantía y quién debe aprobar, sin registrar nada")
 	@GetMapping("/cobertura")
-	RespuestaCobertura cobertura(@RequestParam LocalDate facturaFecha, @RequestParam TipoPieza piezaTipo,
+	RespuestaCobertura cobertura(@RequestParam LocalDate facturaFecha, @RequestParam String piezaTipo,
 			@RequestParam(required = false) @Positive @Max(PeticionRegistro.VALOR_MAXIMO) Long valor) {
 		Cobertura cobertura = servicio.consultarCobertura(facturaFecha, piezaTipo);
 		return new RespuestaCobertura(cobertura.mesesGarantia(), cobertura.vence(), cobertura.vigente(),

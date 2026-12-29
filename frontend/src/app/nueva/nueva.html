@@ -4,82 +4,74 @@
 </div>
 
 <div class="columnas">
-  <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
-    <section>
-      <h2>Pieza</h2>
-      <fieldset>
-        <legend>Tipo de pieza</legend>
-        <div class="opciones">
-          <label
-            ><input type="radio" formControlName="piezaTipo" value="BATERIA" /><span
-              >Batería</span
-            ></label
-          >
-          <label
-            ><input type="radio" formControlName="piezaTipo" value="OTRA" /><span
-              >Otra pieza</span
-            ></label
-          >
+  <div class="principal">
+    <app-lector-factura
+      (lecturaIniciada)="olvidarLectura()"
+      (facturaLeida)="usarFactura($event)"
+      (piezaElegida)="usarPieza($event)"
+    />
+    <form class="panel" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <section>
+        <h2>Pieza</h2>
+        <app-campo etiqueta="Tipo de pieza" [error]="error('piezaTipo')">
+          <app-selector-pieza formControlName="piezaTipo" />
+        </app-campo>
+        <div class="fila">
+          <app-campo etiqueta="Referencia" [error]="error('piezaReferencia')">
+            <input formControlName="piezaReferencia" maxlength="60" autocomplete="off" />
+          </app-campo>
+          <app-campo etiqueta="Valor en pesos" [error]="error('valor')">
+            <input
+              formControlName="valor"
+              inputmode="numeric"
+              maxlength="15"
+              autocomplete="off"
+              (blur)="ordenarValor()"
+            />
+          </app-campo>
         </div>
-        @if (error('piezaTipo')) {
-          <span class="error">Elija el tipo de pieza.</span>
-        }
-      </fieldset>
-      <div class="fila">
-        <app-campo etiqueta="Referencia" [error]="error('piezaReferencia')">
-          <input formControlName="piezaReferencia" maxlength="60" autocomplete="off" />
+        <app-campo etiqueta="Descripción de la falla" [error]="error('descripcionFalla')">
+          <textarea formControlName="descripcionFalla" rows="3" maxlength="1000"></textarea>
         </app-campo>
-        <app-campo etiqueta="Valor en pesos" [error]="error('valor')">
-          <input
-            formControlName="valor"
-            inputmode="numeric"
-            maxlength="15"
-            autocomplete="off"
-            (blur)="ordenarValor()"
-          />
-        </app-campo>
-      </div>
-      <app-campo etiqueta="Descripción de la falla" [error]="error('descripcionFalla')">
-        <textarea formControlName="descripcionFalla" rows="3" maxlength="1000"></textarea>
-      </app-campo>
-    </section>
+      </section>
 
-    <section>
-      <h2>Factura de venta</h2>
-      <div class="fila">
-        <app-campo etiqueta="Número" [error]="error('facturaNumero')">
-          <input formControlName="facturaNumero" maxlength="40" autocomplete="off" />
-        </app-campo>
-        <app-campo etiqueta="Fecha" [error]="error('facturaFecha')">
-          <input type="date" formControlName="facturaFecha" max="9999-12-31" />
-        </app-campo>
-      </div>
-    </section>
+      <section>
+        <h2>Factura de venta</h2>
+        <div class="fila">
+          <app-campo etiqueta="Número" [error]="error('facturaNumero')">
+            <input formControlName="facturaNumero" maxlength="40" autocomplete="off" />
+          </app-campo>
+          <app-campo etiqueta="Fecha" [error]="error('facturaFecha')">
+            <input type="date" formControlName="facturaFecha" max="9999-12-31" />
+          </app-campo>
+        </div>
+      </section>
 
-    <section>
-      <h2>Cliente</h2>
-      <div class="fila">
-        <app-campo etiqueta="Documento" [error]="error('clienteDocumento')">
-          <input formControlName="clienteDocumento" maxlength="20" autocomplete="off" />
-        </app-campo>
-        <app-campo etiqueta="Nombre" [error]="error('clienteNombre')">
-          <input formControlName="clienteNombre" maxlength="120" autocomplete="off" />
-        </app-campo>
-      </div>
-    </section>
+      <section>
+        <h2>Cliente</h2>
+        <div class="fila">
+          <app-campo etiqueta="Documento" [error]="error('clienteDocumento')">
+            <input formControlName="clienteDocumento" maxlength="20" autocomplete="off" />
+          </app-campo>
+          <app-campo etiqueta="Nombre" [error]="error('clienteNombre')">
+            <input formControlName="clienteNombre" maxlength="120" autocomplete="off" />
+          </app-campo>
+        </div>
+      </section>
 
-    @if (problema(); as p) {
-      <p class="aviso" role="alert">
-        {{ p.detail }}
-        @if (p.solicitudExistente; as existente) {
-          <a [routerLink]="['/solicitudes', existente.id]">Ver {{ existente.numero }}</a>
-        }
-      </p>
-    }
-    <button class="boton" type="submit" [disabled]="guardando()">
-      {{ guardando() ? 'Registrando' : 'Registrar solicitud' }}
-    </button>
-  </form>
+      @if (problema(); as p) {
+        <p class="aviso" role="alert">
+          {{ p.detail }}
+          @if (p.solicitudExistente; as existente) {
+            <a [routerLink]="['/solicitudes', existente.id]">Ver {{ existente.numero }}</a>
+          }
+        </p>
+      }
+      <button class="boton" type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Registrando' : 'Registrar solicitud' }}
+      </button>
+    </form>
+  </div>
 
   <aside class="panel" aria-live="polite">
     @if (errorCobertura(); as mensaje) {

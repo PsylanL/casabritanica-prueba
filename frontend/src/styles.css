@@ -19,6 +19,11 @@
   box-sizing: border-box;
 }
 
+/* La barra de desplazamiento siempre está, para que la página no se corra al filtrar. */
+html {
+  overflow-y: scroll;
+}
+
 body {
   margin: 0;
   background: var(--fondo);
@@ -61,7 +66,7 @@ button {
   color: inherit;
 }
 
-input:not([type='radio']),
+input:not([type='radio'], [type='file']),
 select,
 textarea {
   width: 100%;

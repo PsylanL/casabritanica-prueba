@@ -24,7 +24,7 @@ final class ExportadorCsv {
 		DateTimeFormatter fechaHora = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(zona);
 		Stream<String> filas = solicitudes.stream()
 			.map(s -> fila(Stream.of(s.numero(), s.estado(), s.aprobador(), s.clienteDocumento(), s.clienteNombre(),
-					s.facturaNumero(), s.facturaFecha(), s.piezaReferencia(), s.piezaTipo(), s.valor(),
+					s.facturaNumero(), s.facturaFecha(), s.piezaReferencia(), s.piezaTipoNombre(), s.valor(),
 					s.garantiaVence(), s.descripcionFalla(), fechaHora.format(s.creadoEn()),
 					vacioSiNulo(s.decididoPor()), s.decididoEn() == null ? "" : fechaHora.format(s.decididoEn()),
 					vacioSiNulo(s.motivoRechazo()))));

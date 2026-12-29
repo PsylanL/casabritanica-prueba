@@ -93,6 +93,7 @@ table {
   border: 1px solid var(--linea);
   border-radius: 6px;
   border-spacing: 0;
+  table-layout: fixed;
   background: var(--papel);
 }
 
@@ -101,6 +102,23 @@ td {
   padding: 12px 20px;
   text-align: left;
   vertical-align: top;
+}
+
+/* Anchos fijos: las columnas quedan en el mismo sitio con cualquier filtro. */
+th:nth-child(1) {
+  width: 11%;
+}
+
+th:nth-child(2) {
+  width: 21%;
+}
+
+th:nth-child(3) {
+  width: 23%;
+}
+
+th:nth-child(4) {
+  width: 13%;
 }
 
 th {
@@ -170,6 +188,12 @@ tbody tr:hover {
 
 tbody tr:hover .caso a {
   text-decoration: underline;
+}
+
+.cliente,
+.pieza,
+.situacion {
+  overflow-wrap: anywhere;
 }
 
 .segunda {

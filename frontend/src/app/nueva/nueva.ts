@@ -1,29 +1,31 @@
 import { httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Campo } from '../campo';
 import { fechaEnColombia } from '../fechas';
+import { LectorFactura } from '../lector-factura/lector-factura';
 import { LineaGarantia } from '../linea-garantia';
 import { escribirPesos, leerPesos } from '../pesos';
+import { SelectorPieza } from '../selector-pieza/selector-pieza';
 import {
   APROBADOR_EN_FRASE,
   Cobertura,
+  FacturaLeida,
+  PiezaLeida,
   Problema,
   SolicitudesApi,
-  TipoPieza,
   leerProblema,
 } from '../solicitudes';
 import { ultimoValor } from '../ultimo-valor';
 
 function conTexto(control: AbstractControl<string>) {
   return control.value.trim() ? null : { mensaje: 'Este dato es obligatorio.' };
+}
+
+function tipoElegido(control: AbstractControl<string>) {
+  return control.value ? null : { mensaje: 'Elija el tipo de pieza.' };
 }
 
 function valorEnPesos(control: AbstractControl<string>) {
@@ -34,7 +36,7 @@ function valorEnPesos(control: AbstractControl<string>) {
 }
 
 @Component({
-  imports: [Campo, LineaGarantia, ReactiveFormsModule, RouterLink],
+  imports: [Campo, LectorFactura, LineaGarantia, ReactiveFormsModule, RouterLink, SelectorPieza],
   selector: 'app-nueva',
   styleUrl: './nueva.css',
   templateUrl: './nueva.html',
@@ -55,7 +57,7 @@ export class Nueva {
     facturaNumero: ['', conTexto],
     facturaFecha: ['', conTexto],
     piezaReferencia: ['', conTexto],
-    piezaTipo: ['' as TipoPieza | '', Validators.required],
+    piezaTipo: ['', tipoElegido],
     valor: ['', valorEnPesos],
     descripcionFalla: ['', conTexto],
   });
@@ -92,6 +94,41 @@ export class Nueva {
       return null;
     }
     return control.errors['mensaje'] ?? 'Este dato es obligatorio.';
+  }
+
+  /** Lo que puso la última lectura, para no dejarlo en el formulario cuando se lee otra factura. */
+  private leido: Record<string, string> = {};
+
+  /** Borra lo que dejó la lectura anterior. Lo que la persona escribió o cambió a mano se queda. */
+  protected olvidarLectura() {
+    for (const [campo, valor] of Object.entries(this.leido)) {
+      const control = this.formulario.get(campo);
+      if (control?.value === valor) {
+        control.setValue('');
+      }
+    }
+    this.leido = {};
+  }
+
+  /** Un dato que no se leyó no borra lo que la persona ya escribió. */
+  protected usarFactura({ piezas, ...datos }: FacturaLeida) {
+    const leidos = Object.entries(datos).filter(
+      (dato): dato is [string, string] => dato[1] !== null,
+    );
+    this.usar(Object.fromEntries(leidos));
+  }
+
+  protected usarPieza(pieza: PiezaLeida) {
+    this.usar({
+      piezaTipo: pieza.tipo ?? '',
+      piezaReferencia: pieza.referencia ?? '',
+      valor: pieza.valor === null ? '' : escribirPesos(pieza.valor),
+    });
+  }
+
+  private usar(datos: Record<string, string>) {
+    this.formulario.patchValue(datos);
+    Object.assign(this.leido, datos);
   }
 
   protected ordenarValor() {
@@ -132,7 +169,9 @@ export class Nueva {
 
   private enfocarPrimerError() {
     this.elemento.nativeElement
-      .querySelector<HTMLElement>('form input.ng-invalid, form textarea.ng-invalid')
+      .querySelector<HTMLElement>(
+        'form input.ng-invalid, form textarea.ng-invalid, form app-selector-pieza.ng-invalid input',
+      )
       ?.focus();
   }
 }

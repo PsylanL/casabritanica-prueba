@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import co.concesionario.garantias.datos.CatalogoPiezas;
 import co.concesionario.garantias.datos.Filtro;
 import co.concesionario.garantias.datos.RepositorioSolicitudes;
 import co.concesionario.garantias.dominio.Aprobador;
@@ -24,19 +25,29 @@ public class ServicioSolicitudes {
 
 	private final RepositorioSolicitudes repositorio;
 
+	private final CatalogoPiezas catalogo;
+
 	private final Clock reloj;
 
-	ServicioSolicitudes(RepositorioSolicitudes repositorio, Clock reloj) {
+	ServicioSolicitudes(RepositorioSolicitudes repositorio, CatalogoPiezas catalogo, Clock reloj) {
 		this.repositorio = repositorio;
+		this.catalogo = catalogo;
 		this.reloj = reloj;
 	}
 
-	public Cobertura consultarCobertura(LocalDate fechaFactura, TipoPieza tipo) {
+	public List<TipoPieza> tiposDePieza() {
+		return catalogo.listar();
+	}
+
+	public Cobertura consultarCobertura(LocalDate fechaFactura, String codigoTipo) {
+		TipoPieza tipo = catalogo.buscar(codigoTipo)
+			.orElseThrow(() -> new ReglaIncumplida(Codigo.TIPO_DE_PIEZA_NO_EXISTE,
+					"Elija un tipo de pieza de la lista."));
 		LocalDate hoy = LocalDate.now(reloj);
 		if (fechaFactura.isAfter(hoy)) {
 			throw new ReglaIncumplida(Codigo.FECHA_FACTURA_FUTURA, "La fecha de la factura no puede ser futura.");
 		}
-		return Cobertura.calcular(fechaFactura, tipo, hoy);
+		return Cobertura.calcular(fechaFactura, tipo.mesesGarantia(), hoy);
 	}
 
 	public Solicitud registrar(NuevaSolicitud nueva) {

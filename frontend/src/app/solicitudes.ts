@@ -3,7 +3,13 @@ import { Injectable, inject } from '@angular/core';
 
 export type Estado = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 export type Aprobador = 'JEFE_REPUESTOS' | 'GERENCIA';
-export type TipoPieza = 'BATERIA' | 'OTRA';
+
+export interface TipoPieza {
+  codigo: string;
+  sistema: string;
+  nombre: string;
+  mesesGarantia: number;
+}
 
 export interface NuevaSolicitud {
   clienteDocumento: string;
@@ -11,7 +17,7 @@ export interface NuevaSolicitud {
   facturaNumero: string;
   facturaFecha: string;
   piezaReferencia: string;
-  piezaTipo: TipoPieza;
+  piezaTipo: string;
   valor: number;
   descripcionFalla: string;
 }
@@ -19,6 +25,7 @@ export interface NuevaSolicitud {
 export interface Solicitud extends NuevaSolicitud {
   id: number;
   numero: string;
+  piezaTipoNombre: string;
   mesesGarantia: number;
   garantiaVence: string;
   aprobador: Aprobador;
@@ -41,6 +48,22 @@ export interface Decision {
   rol: Aprobador;
   nombre: string;
   motivo: string | null;
+}
+
+/** Lo que se alcanzó a leer de una factura. Lo que no se leyó llega en null. */
+export interface FacturaLeida {
+  clienteDocumento: string | null;
+  clienteNombre: string | null;
+  facturaNumero: string | null;
+  facturaFecha: string | null;
+  piezas: PiezaLeida[];
+}
+
+export interface PiezaLeida {
+  referencia: string | null;
+  descripcion: string | null;
+  valor: number | null;
+  tipo: string | null;
 }
 
 /** Error de la API: ProblemDetail con los campos propios de este backend. */
@@ -68,11 +91,6 @@ export const APROBADOR_EN_FRASE: Record<Aprobador, string> = {
   GERENCIA: 'gerencia',
 };
 
-export const NOMBRE_TIPO: Record<TipoPieza, string> = {
-  BATERIA: 'Batería',
-  OTRA: 'Otra pieza',
-};
-
 export function leerProblema(error: unknown): Problema {
   if (error instanceof HttpErrorResponse && typeof error.error?.detail === 'string') {
     return error.error;
@@ -86,6 +104,12 @@ export class SolicitudesApi {
 
   registrar(nueva: NuevaSolicitud) {
     return this.http.post<Solicitud>('/api/solicitudes', nueva);
+  }
+
+  leerFactura(archivo: Blob) {
+    const cuerpo = new FormData();
+    cuerpo.append('archivo', archivo, 'factura');
+    return this.http.post<FacturaLeida>('/api/lectura-facturas', cuerpo);
   }
 
   decidir(id: number, decision: Decision) {

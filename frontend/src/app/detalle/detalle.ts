@@ -12,7 +12,6 @@ import {
   Decision,
   NOMBRE_APROBADOR,
   NOMBRE_ESTADO,
-  NOMBRE_TIPO,
   Solicitud,
   SolicitudesApi,
   leerProblema,
@@ -32,7 +31,6 @@ export class Detalle {
   protected readonly nombreAprobador = NOMBRE_APROBADOR;
   protected readonly aprobadorEnFrase = APROBADOR_EN_FRASE;
   protected readonly nombreEstado = NOMBRE_ESTADO;
-  protected readonly nombreTipo = NOMBRE_TIPO;
   protected readonly horaColombia = '-0500';
 
   protected readonly solicitud = httpResource<Solicitud>(

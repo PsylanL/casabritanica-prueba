@@ -7,9 +7,14 @@
 
 form,
 form section,
+.principal,
 aside {
   display: grid;
   gap: 16px;
+}
+
+app-lector-factura:empty {
+  display: none;
 }
 
 form {
@@ -25,55 +30,6 @@ aside {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-}
-
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-legend {
-  margin-bottom: 4px;
-  padding: 0;
-  font-weight: 600;
-}
-
-.opciones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.opciones label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--linea-control);
-  border-radius: 4px;
-  cursor: pointer;
-  transition:
-    border-color 150ms,
-    background-color 150ms;
-}
-
-.opciones label:has(:checked) {
-  border-color: var(--verde);
-  background: var(--verde-claro);
-}
-
-.opciones input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--verde);
-}
-
-.error {
-  color: var(--rojo);
 }
 
 .boton {
@@ -96,9 +52,5 @@ legend {
 @media (max-width: 480px) {
   .fila {
     grid-template-columns: 1fr;
-  }
-
-  .opciones {
-    gap: 8px;
   }
 }

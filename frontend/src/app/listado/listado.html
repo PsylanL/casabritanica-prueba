@@ -73,8 +73,8 @@
               <span class="segunda">{{ s.clienteDocumento }}</span>
             </td>
             <td class="pieza">
-              {{ s.piezaReferencia }}
-              <span class="segunda">Factura {{ s.facturaNumero }}</span>
+              {{ s.piezaTipoNombre }}
+              <span class="segunda">{{ s.piezaReferencia }}, factura {{ s.facturaNumero }}</span>
             </td>
             <td class="valor">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
             <td class="situacion">

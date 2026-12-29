@@ -7,15 +7,17 @@ flowchart LR
     U[Navegador] -->|puerto 8088| N[nginx<br/>archivos de Angular]
     N -->|/api| A[Spring Boot<br/>API REST y reglas]
     A -->|JDBC| P[(PostgreSQL)]
+    A -.->|opcional, solo con clave| G[Gemini<br/>lee la factura]
 ```
 
 nginx entrega Angular y reenvía `/api` al backend. El navegador ve un solo origen, por eso no hace falta configurar CORS. Solo se publica un puerto.
 
-Dentro del backend, cada paquete depende solo de los que están a su derecha:
+Dentro del backend, cada paquete depende solo de los que señalan sus flechas o de los que siguen después:
 
 ```mermaid
 flowchart LR
     web --> aplicacion --> datos --> dominio
+    web --> lectura --> dominio
 ```
 
 `dominio` no conoce Spring ni SQL, así que sus pruebas corren sin base de datos.
@@ -57,6 +59,27 @@ sequenceDiagram
 
 El servicio también consulta antes de insertar. Esa consulta solo evita gastar un número de caso en cada duplicado. Si dos inserciones llegan juntas, decide la restricción única.
 
+## Leer una factura con Gemini
+
+```mermaid
+sequenceDiagram
+    participant E as Empleado
+    participant F as Formulario
+    participant S as Backend
+    participant G as Gemini
+    E->>F: sube una foto o un PDF
+    F->>F: achica la foto a 2000 píxeles
+    F->>S: POST /api/lectura-facturas
+    S->>S: reconoce el tipo por el contenido
+    S->>G: archivo y esquema JSON, store: false
+    G-->>S: datos leídos, null si no está seguro
+    S-->>F: datos limpios y lista de piezas
+    E->>F: elige la pieza, revisa y corrige
+    F->>S: POST /api/solicitudes, con todas las reglas
+```
+
+La lectura no toca la base de datos ni conoce las reglas. Todo está en `LectorGemini`, así que cambiar de proveedor es cambiar esa clase. La clave vive en el backend y nunca llega al navegador.
+
 ## Estados
 
 ```mermaid
@@ -74,6 +97,13 @@ La decisión es una sola sentencia: `UPDATE ... WHERE id = ? AND estado = 'PENDI
 
 ```mermaid
 erDiagram
+    TIPO_PIEZA ||--o{ SOLICITUD : clasifica
+    TIPO_PIEZA {
+        text codigo PK
+        text sistema "Frenos, Motor, Baterías"
+        text nombre UK
+        int meses_garantia "6 en baterías, 12 en lo demás"
+    }
     SOLICITUD {
         bigint id PK "se muestra como GAR-0001"
         text cliente_documento
@@ -83,7 +113,7 @@ erDiagram
         date factura_fecha
         text pieza_referencia "como se escribió"
         text pieza_clave UK "sin espacios ni guiones, en mayúsculas"
-        text pieza_tipo "BATERIA u OTRA"
+        text pieza_tipo FK
         bigint valor "pesos enteros"
         text descripcion_falla
         int meses_garantia "regla aplicada"
@@ -99,30 +129,37 @@ erDiagram
 
 La restricción única es sobre el par `(factura_clave, pieza_clave)`. Otra restricción impide estados incoherentes, por ejemplo una solicitud rechazada sin motivo.
 
-Una sola tabla alcanza. Clientes, facturas y piezas ya existen en otros sistemas del concesionario, y copiarlos aquí crearía una segunda versión de esos datos.
+`meses_garantia` está en las dos tablas a propósito. El catálogo dice el plazo vigente y la solicitud guarda el que se le aplicó.
+
+Clientes y facturas no tienen tabla. Ya existen en otros sistemas del concesionario, y copiarlos aquí crearía una segunda versión de esos datos.
 
 ## API
 
 | Método y ruta | Uso |
 |---|---|
+| `GET /api/tipos-pieza` | Catálogo de piezas con sus meses de garantía |
 | `GET /api/cobertura` | Vencimiento y aprobador, sin registrar nada |
 | `POST /api/solicitudes` | Registrar |
 | `GET /api/solicitudes?estado=&aprobador=&texto=` | Listar y filtrar |
 | `GET /api/solicitudes/exportar` | El mismo listado en CSV |
 | `GET /api/solicitudes/{id}` | Consultar un caso |
 | `POST /api/solicitudes/{id}/decision` | Aprobar o rechazar |
+| `GET /api/lectura-facturas` | Decir si la lectura con IA está activada |
+| `POST /api/lectura-facturas` | Proponer los datos a partir de una foto o PDF |
 
 Los errores usan el formato estándar `ProblemDetail` (RFC 9457), con un campo `codigo` estable:
 
 | Estado HTTP | `codigo` |
 |---|---|
-| 400 | `DATOS_INVALIDOS`, `MOTIVO_REQUERIDO` |
+| 400 | `DATOS_INVALIDOS`, `MOTIVO_REQUERIDO`, `TIPO_DE_PIEZA_NO_EXISTE` |
 | 403 | `APROBADOR_INCORRECTO` |
 | 404 | `SOLICITUD_NO_EXISTE`, `RUTA_NO_EXISTE` |
 | 405 | `METODO_NO_PERMITIDO` |
-| 406 y 415 | `FORMATO_NO_ADMITIDO` |
+| 406 y 415 | `FORMATO_NO_ADMITIDO`, `ARCHIVO_NO_ADMITIDO` |
 | 409 | `PIEZA_YA_RECLAMADA`, `SOLICITUD_YA_DECIDIDA` |
-| 422 | `GARANTIA_VENCIDA`, `FECHA_FACTURA_FUTURA` |
+| 413 | `ARCHIVO_MUY_GRANDE` |
+| 422 | `GARANTIA_VENCIDA`, `FECHA_FACTURA_FUTURA`, `FACTURA_ILEGIBLE` |
+| 502 y 503 | `LECTOR_SIN_RESPUESTA`, `LECTURA_NO_DISPONIBLE` |
 
 ## Alternativas descartadas
 
@@ -131,12 +168,13 @@ Los errores usan el formato estándar `ProblemDetail` (RFC 9457), con un campo `
 | FastAPI | Servía y habría dado menos código. Pesaron más los tipos en compilación y tener listo el camino para el login. |
 | SQLite | Bastaba para un concesionario. PostgreSQL admite varias sedes escribiendo a la vez y es la base que el equipo ya opera. |
 | Páginas renderizadas en el servidor | Menos código que Angular, pero el equipo mantiene Angular. |
-| JPA e Hibernate | Con una tabla, agrega configuración y esconde las dos sentencias que protegen las reglas. |
+| JPA e Hibernate | Con dos tablas, agrega configuración y esconde las dos sentencias que protegen las reglas. |
 | NgRx u otra librería de estado | Son tres pantallas que leen del servidor. Los filtros viven en la dirección de la página. |
 
 ## Pruebas
 
 - **Reglas:** el día exacto del vencimiento, el fin de mes, el tope de $2.000.000 y la comparación de facturas.
 - **API:** corren contra un PostgreSQL real que Testcontainers crea y borra. Incluyen ocho registros y ocho decisiones simultáneas, y un duplicado que va directo a la base sin la consulta previa.
+- **Lectura de facturas:** un servidor local responde como Gemini, así que las pruebas no gastan cuota. Cubren datos incompletos, fallas del servicio y que se pida no guardar la factura.
 - **Zona horaria:** el reloj de las pruebas está fijo a las 10:30 p. m. en Bogotá, cuando en UTC ya es el día siguiente.
 - **Frontend:** la lectura de valores en pesos, las fechas en Colombia y el formulario de registro.

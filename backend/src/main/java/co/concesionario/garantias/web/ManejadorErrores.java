@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import co.concesionario.garantias.dominio.ReglaIncumplida;
+import co.concesionario.garantias.lectura.LecturaFallida;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,7 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 	@ExceptionHandler
 	ProblemDetail reglaIncumplida(ReglaIncumplida e) {
 		HttpStatus estado = switch (e.codigo()) {
-			case MOTIVO_REQUERIDO -> HttpStatus.BAD_REQUEST;
+			case MOTIVO_REQUERIDO, TIPO_DE_PIEZA_NO_EXISTE -> HttpStatus.BAD_REQUEST;
 			case APROBADOR_INCORRECTO -> HttpStatus.FORBIDDEN;
 			case SOLICITUD_NO_EXISTE -> HttpStatus.NOT_FOUND;
 			case PIEZA_YA_RECLAMADA, SOLICITUD_YA_DECIDIDA -> HttpStatus.CONFLICT;
@@ -34,6 +35,17 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 		e.existente()
 			.ifPresent(s -> problema.setProperty("solicitudExistente", Map.of("id", s.id(), "numero", s.numero())));
 		return problema;
+	}
+
+	@ExceptionHandler
+	ProblemDetail lecturaFallida(LecturaFallida e) {
+		HttpStatus estado = switch (e.motivo()) {
+			case LECTURA_NO_DISPONIBLE -> HttpStatus.SERVICE_UNAVAILABLE;
+			case ARCHIVO_NO_ADMITIDO -> HttpStatus.UNSUPPORTED_MEDIA_TYPE;
+			case FACTURA_ILEGIBLE -> HttpStatus.UNPROCESSABLE_CONTENT;
+			case LECTOR_SIN_RESPUESTA -> HttpStatus.BAD_GATEWAY;
+		};
+		return problema(estado, e.motivo().name(), e.getMessage());
 	}
 
 	@Override
@@ -70,7 +82,8 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 			case 400 -> problema(status, "DATOS_INVALIDOS", "Falta un parámetro o tiene un valor inválido.");
 			case 404 -> problema(status, "RUTA_NO_EXISTE", "Esta dirección no existe.");
 			case 405 -> problema(status, "METODO_NO_PERMITIDO", "Esta dirección no admite esa operación.");
-			case 406, 415 -> problema(status, "FORMATO_NO_ADMITIDO", "La API recibe y responde JSON.");
+			case 413 -> problema(status, "ARCHIVO_MUY_GRANDE", "El archivo pesa más de 10 MB.");
+			case 406, 415 -> problema(status, "FORMATO_NO_ADMITIDO", "La API no admite este formato.");
 			default -> problema(status, "ERROR", "No se pudo procesar la petición.");
 		};
 		return super.handleExceptionInternal(e, respuesta, headers, status, request);

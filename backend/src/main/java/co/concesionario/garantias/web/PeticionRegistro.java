@@ -4,7 +4,6 @@ import java.time.LocalDate;
 
 import co.concesionario.garantias.dominio.NuevaSolicitud;
 import co.concesionario.garantias.dominio.Texto;
-import co.concesionario.garantias.dominio.TipoPieza;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,8 +35,8 @@ record PeticionRegistro(
 		@Pattern(regexp = CON_LETRA_O_NUMERO, message = "Debe tener al menos una letra o un número.")
 		String piezaReferencia,
 
-		@NotNull(message = "Elija el tipo de pieza.")
-		TipoPieza piezaTipo,
+		@NotBlank(message = "Elija el tipo de pieza.")
+		String piezaTipo,
 
 		@NotNull(message = "Escriba el valor de la pieza.")
 		@Positive(message = "El valor debe ser mayor que cero.")
@@ -58,6 +57,7 @@ record PeticionRegistro(
 		clienteNombre = Texto.limpiar(clienteNombre);
 		facturaNumero = Texto.limpiar(facturaNumero);
 		piezaReferencia = Texto.limpiar(piezaReferencia);
+		piezaTipo = Texto.limpiar(piezaTipo);
 		descripcionFalla = Texto.limpiar(descripcionFalla);
 	}
 

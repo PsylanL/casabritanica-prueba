@@ -1,0 +1,90 @@
+<div class="control">
+  <input
+    type="text"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-label="Tipo de pieza"
+    autocomplete="off"
+    placeholder="Buscar por nombre o sistema"
+    [value]="texto()"
+    [disabled]="deshabilitado()"
+    [attr.aria-expanded]="listaAbierta()"
+    [attr.aria-controls]="idLista"
+    [attr.aria-activedescendant]="idActiva()"
+    (focus)="abrir()"
+    (click)="abrir()"
+    (input)="alEscribir($event)"
+    (keydown)="alTecla($event)"
+    (blur)="alSalir($event)"
+  />
+
+  @if (listaAbierta()) {
+    <div
+      class="lista"
+      [id]="idLista"
+      role="listbox"
+      aria-label="Tipos de pieza"
+      (mousedown)="$event.preventDefault()"
+      (click)="$event.preventDefault(); $event.stopPropagation()"
+    >
+      @if (cargando() && !recurso.hasValue()) {
+        <p class="mensaje" role="status" (mousedown)="$event.preventDefault()">
+          Cargando tipos de pieza...
+        </p>
+      } @else if (grupos().length > 0) {
+        @for (grupo of grupos(); track grupo.sistema) {
+          <div class="grupo" role="group" [attr.aria-labelledby]="grupo.idEtiqueta">
+            <div
+              class="titulo-grupo"
+              [id]="grupo.idEtiqueta"
+              role="presentation"
+              (mousedown)="$event.preventDefault()"
+            >
+              {{ grupo.sistema }}
+            </div>
+            @for (pieza of grupo.piezas; track pieza.codigo) {
+              <div
+                class="opcion"
+                role="option"
+                [id]="idOpcion(pieza.codigo)"
+                [attr.aria-selected]="codigoSeleccionado() === pieza.codigo"
+                [class.elegida]="codigoSeleccionado() === pieza.codigo"
+                [class.activa]="activa()?.codigo === pieza.codigo"
+                (mousedown)="$event.preventDefault()"
+                (mouseenter)="marcarActivaPorCodigo(pieza.codigo)"
+                (click)="elegir(pieza, $event)"
+              >
+                <span class="nombre">{{ pieza.nombre }}</span>
+                <span class="garantia">{{ pieza.mesesGarantia }} meses</span>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <p class="vacio" role="status" (mousedown)="$event.preventDefault()">
+          Ninguna pieza coincide. Use
+          <button
+            type="button"
+            class="enlace"
+            tabindex="-1"
+            (mousedown)="$event.preventDefault()"
+            (click)="elegirOtra($event)"
+          >
+            Otra pieza</button
+          >.
+        </p>
+      }
+    </div>
+  }
+</div>
+
+@if (errorCarga(); as mensaje) {
+  <p
+    class="aviso error-catalogo"
+    role="alert"
+    (click)="$event.preventDefault(); $event.stopPropagation()"
+  >
+    {{ mensaje }}
+    <button class="enlace" type="button" (click)="reintentar($event)">Reintentar</button>
+  </p>
+}

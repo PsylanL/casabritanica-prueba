@@ -11,24 +11,24 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ReglasTest {
 
-	@ParameterizedTest(name = "{0} facturada el {1}, reclamada el {2}: vigente = {3}")
+	@ParameterizedTest(name = "{0} meses, facturada el {1}, reclamada el {2}: vigente = {3}")
 	@CsvSource({
-			"OTRA,    2025-12-28, 2026-12-28, true",
-			"OTRA,    2025-12-27, 2026-12-28, false",
-			"BATERIA, 2026-06-28, 2026-12-28, true",
-			"BATERIA, 2026-06-27, 2026-12-28, false",
-			"OTRA,    2026-12-28, 2026-12-28, true" })
-	void elDiaDelVencimientoTodaviaEstaCubierto(TipoPieza tipo, LocalDate factura, LocalDate hoy, boolean vigente) {
-		assertThat(Cobertura.calcular(factura, tipo, hoy).vigente()).isEqualTo(vigente);
+			"12, 2025-12-28, 2026-12-28, true",
+			"12, 2025-12-27, 2026-12-28, false",
+			" 6, 2026-06-28, 2026-12-28, true",
+			" 6, 2026-06-27, 2026-12-28, false",
+			"12, 2026-12-28, 2026-12-28, true" })
+	void elDiaDelVencimientoTodaviaEstaCubierto(int meses, LocalDate factura, LocalDate hoy, boolean vigente) {
+		assertThat(Cobertura.calcular(factura, meses, hoy).vigente()).isEqualTo(vigente);
 	}
 
-	@ParameterizedTest(name = "{0} facturada el {1} vence el {2}")
+	@ParameterizedTest(name = "{0} meses, facturada el {1}: vence el {2}")
 	@CsvSource({
-			"BATERIA, 2026-08-31, 2027-02-28",
-			"BATERIA, 2027-08-31, 2028-02-29",
-			"OTRA,    2028-02-29, 2029-02-28" })
-	void siElMesEsMasCortoVenceElUltimoDia(TipoPieza tipo, LocalDate factura, LocalDate vence) {
-		assertThat(Cobertura.calcular(factura, tipo, factura).vence()).isEqualTo(vence);
+			" 6, 2026-08-31, 2027-02-28",
+			" 6, 2027-08-31, 2028-02-29",
+			"12, 2028-02-29, 2029-02-28" })
+	void siElMesEsMasCortoVenceElUltimoDia(int meses, LocalDate factura, LocalDate vence) {
+		assertThat(Cobertura.calcular(factura, meses, factura).vence()).isEqualTo(vence);
 	}
 
 	@ParameterizedTest(name = "{0} pesos: {1}")

@@ -42,22 +42,6 @@
     overflow-y: auto;
   }
   .slide.is-active { display: flex; }
-  .franja {
-    flex: none;
-    height: 0.45rem;
-    background: repeating-linear-gradient(135deg, var(--grafito) 0 0.9rem, #d9a521 0.9rem 1.8rem);
-  }
-  .cabecera {
-    flex: none;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-    padding: 0.7rem 3rem 0.6rem;
-    border-bottom: 1px solid var(--linea);
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--acero);
-  }
   .cuerpo {
     flex: 1 0 auto;
     display: flex; flex-direction: column; justify-content: center;
@@ -70,12 +54,9 @@
   /* Etiquetas de contraste */
   .etiqueta {
     display: inline-block;
-    font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.2rem 0.55rem;
+    padding: 0.15rem 0.55rem;
     border-radius: 2px;
   }
   .etiqueta.hoy { background: var(--oxido); color: #fff; }
@@ -89,6 +70,7 @@
   .bloque { border-left: 0.3rem solid var(--linea); padding: 0.15rem 0 0.15rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
   .bloque.hoy { border-color: var(--oxido); }
   .bloque.app { border-color: var(--verde); }
+  .bloque.aviso { border-color: var(--tinta); }
   .bloque p { font-size: 1rem; }
   .bloque .fuerte { font-size: 1.15rem; font-weight: 600; }
 
@@ -105,11 +87,10 @@
 
   /* Portada */
   .slide.portada { background: var(--grafito); color: #f3f1ec; }
-  .portada .cabecera { color: #a9b3bb; border-color: #3b434a; }
   .portada h1 { font-size: 3.1rem; line-height: 1.08; letter-spacing: -0.015em; max-width: 14em; }
   .portada .bajada { color: #c5ccd2; font-size: 1.25rem; }
   .ficha { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-  .ficha span { font-family: var(--mono); font-size: 0.78rem; border: 1px solid #56606a; padding: 0.3rem 0.6rem; color: #dfe4e8; }
+  .ficha span { font-size: 0.85rem; border: 1px solid #56606a; padding: 0.3rem 0.6rem; color: #dfe4e8; }
 
   /* Hoja de cálculo ilustrativa */
   .hoja { border: 1px solid var(--linea); background: var(--blanco); font-family: var(--mono); font-size: 0.72rem; }
@@ -125,9 +106,8 @@
 
   /* Capturas */
   .captura { margin: 0; border: 1px solid #b9b3a7; background: var(--blanco); box-shadow: 0 0.35rem 0 #d9d4ca; }
-  .captura .marco { display: flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.6rem; background: #e2ded5; border-bottom: 1px solid #b9b3a7; font-family: var(--mono); font-size: 0.66rem; color: var(--acero); }
-  .captura .marco i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #b9b3a7; }
-  .captura .marco b { margin-left: 0.4rem; font-weight: 400; }
+  .captura .marco { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; background: #e2ded5; border-bottom: 1px solid #b9b3a7; font-size: 0.74rem; color: var(--acero); }
+  .captura .marco b { font-weight: 600; }
   .captura .vista { max-height: 56vh; overflow: hidden; }
   .captura img { display: block; width: 100%; height: auto; }
   .captura .pendiente { display: none; padding: 2.2rem 1rem; text-align: center; font-family: var(--mono); font-size: 0.78rem; color: var(--acero); }
@@ -139,7 +119,7 @@
   .flujo { display: flex; align-items: stretch; gap: 0.5rem; }
   .flujo .grupo { display: flex; flex-direction: column; gap: 0.5rem; flex: 1 1 0; min-width: 0; justify-content: center; }
   .caja { border: 1.5px solid var(--tinta); background: var(--blanco); padding: 0.6rem 0.75rem; font-size: 0.85rem; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.15rem; }
-  .caja b { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acero); }
+  .caja b { font-size: 0.78rem; color: var(--acero); }
   .caja.base { background: var(--grafito); color: #f3f1ec; border-color: var(--grafito); }
   .caja.base b { color: #b8c1c8; }
   .caja.base code { background: #3b434a; color: #fff; }
@@ -161,7 +141,7 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
     display: flex; align-items: center; gap: 0.6rem;
     padding: 0.45rem 1rem;
-    font-family: var(--mono); font-size: 12px;
+    font-size: 13px;
     color: var(--acero);
     background: rgba(243, 241, 236, 0.94);
     border-top: 1px solid var(--linea);
@@ -188,7 +168,7 @@
     display: none;
   }
   .panel-notas.abierto { display: block; }
-  .panel-notas .tiempo { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #d9a521; margin-bottom: 0.4rem; }
+  .panel-notas .tiempo { font-size: 13px; font-weight: 700; color: #d9a521; margin-bottom: 0.4rem; }
   .panel-notas p { margin-top: 0.45rem; max-width: 70em; }
 
   @media (min-width: 900px) {
@@ -198,7 +178,6 @@
   /* Teléfono */
   @media (max-width: 760px) {
     html { font-size: 15px; }
-    .cabecera { padding: 0.6rem 1.1rem; }
     .cuerpo { padding: 1.1rem 1.1rem 4.5rem; justify-content: flex-start; }
     h2 { font-size: 1.55rem; }
     .portada h1 { font-size: 2.1rem; }
@@ -238,8 +217,6 @@
 
   <!-- 1. Portada -->
   <section class="slide portada" aria-label="Portada">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Prueba técnica</span><span>Garantías de repuestos</span></div>
     <div class="cuerpo">
       <h1>Control de garantías de repuestos</h1>
       <p class="bajada">Lo que pasa hoy con el Excel y lo que cambia con la aplicación.</p>
@@ -253,14 +230,12 @@
     <aside class="notas" data-tiempo="20 s">
       <p>Salude y diga su nombre.</p>
       <p>Diga en una frase de qué trata. Ustedes describieron tres problemas con las garantías de repuestos. Voy a mostrar cada problema y lo que hace la aplicación con él.</p>
-      <p>Avise que al final hay cinco supuestos que necesita confirmar con ellos.</p>
+      <p>Avise que al final hay seis supuestos que necesita confirmar con ellos.</p>
     </aside>
   </section>
 
   <!-- 2. Lo que es -->
   <section class="slide" aria-label="La situación de hoy">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>El punto de partida</span></div>
     <div class="cuerpo">
       <div><span class="etiqueta hoy">Hoy</span></div>
       <h2>Las garantías de repuestos se manejan en un Excel</h2>
@@ -294,8 +269,6 @@
 
   <!-- 3. Lo que podría ser -->
   <section class="slide" aria-label="Lo que se pidió y lo que se construyó">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>El pedido</span></div>
     <div class="cuerpo">
       <div><span class="etiqueta app">Con la aplicación</span></div>
       <h2>Lo que ustedes pidieron está en tres pantallas</h2>
@@ -312,25 +285,23 @@
           <p class="nota-pie">Las pantallas son el listado, la solicitud nueva y el detalle del caso. El alcance era de 2 horas, sin login y con una interfaz simple.</p>
         </div>
         <figure class="captura">
-          <div class="marco"><i></i><i></i><i></i><b>Listado de solicitudes</b></div>
+          <div class="marco"><b>Detalle del caso</b></div>
           <div class="vista">
-            <img src="capturas/listado.png" alt="Pantalla de listado de solicitudes de garantía, con el estado de cada caso y los filtros" onerror="this.closest('.captura').classList.add('sin-imagen')">
-            <div class="pendiente">Captura pendiente: capturas/listado.png</div>
+            <img src="capturas/detalle.png" alt="Pantalla de detalle del caso GAR-0006, pendiente, con la barra de garantía de 12 meses, el aviso de que debe aprobar gerencia y las opciones de aprobar o rechazar" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/detalle.png</div>
           </div>
         </figure>
       </div>
     </div>
     <aside class="notas" data-tiempo="45 s">
       <p>Recorra los cuatro puntos del pedido. Cada uno aparece en las tres láminas que siguen.</p>
-      <p>Señale la captura. Es la pantalla de entrada, el listado con el estado de cada caso.</p>
+      <p>Señale la captura. Es el detalle de un caso, con su estado, quién debe aprobar y la decisión.</p>
       <p>Mencione el alcance. Dos horas, sin login, interfaz simple. Eso explica lo que quedó por fuera.</p>
     </aside>
   </section>
 
   <!-- 4. Contraste 1 -->
   <section class="slide" aria-label="Garantía vencida">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 1 de 3</span></div>
     <div class="cuerpo">
       <h2>La garantía vencida la bloquea el servidor</h2>
       <div class="dos">
@@ -342,33 +313,32 @@
           <div class="bloque app">
             <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
             <ul class="lista">
-              <li>La garantía es de 12 meses, y de 6 para baterías.</li>
-              <li>El formulario le pide a la API la fecha de vencimiento y el aprobador. Los muestra antes de guardar.</li>
-              <li>"Hoy" es la fecha de Colombia, aunque el servidor trabaje en UTC.</li>
-              <li>El día del vencimiento todavía está cubierto.</li>
+              <li>El tipo de repuesto se elige de un catálogo de unos 120 tipos, agrupados por sistema. Al escribir "freno" aparecen los repuestos de frenos.</li>
+              <li>Cada tipo trae sus meses de garantía, 6 para baterías y 12 para el resto. Cambiar un plazo es cambiar una fila de datos, no el código.</li>
+              <li>El formulario le pide a la API el vencimiento y el aprobador. Una barra de tiempo muestra la fecha de la factura, hoy y el vencimiento.</li>
+              <li>"Hoy" es la fecha de Colombia, aunque el servidor trabaje en UTC. El día del vencimiento todavía está cubierto.</li>
             </ul>
           </div>
         </div>
         <figure class="captura">
-          <div class="marco"><i></i><i></i><i></i><b>Solicitud nueva</b></div>
+          <div class="marco"><b>Solicitud nueva</b></div>
           <div class="vista">
-            <img src="capturas/nueva.png" alt="Formulario de solicitud nueva, que muestra la fecha de vencimiento de la garantía y quién debe aprobar antes de guardar" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <img src="capturas/nueva.png" alt="Formulario de solicitud nueva con una batería de arranque. La barra de tiempo muestra la factura, el vencimiento y hoy, y avisa que está fuera de garantía y no se puede registrar" onerror="this.closest('.captura').classList.add('sin-imagen')">
             <div class="pendiente">Captura pendiente: capturas/nueva.png</div>
           </div>
         </figure>
       </div>
     </div>
-    <aside class="notas" data-tiempo="50 s">
+    <aside class="notas" data-tiempo="55 s">
       <p>Primero el problema. Hoy se aceptan repuestos fuera de garantía.</p>
-      <p>Luego el cambio. La regla vive solo en el backend. El formulario no calcula nada. Le pregunta a la API y muestra la respuesta antes de guardar.</p>
+      <p>Luego el cambio. El plazo sale del catálogo de tipos de repuesto, que está en la base de datos. Los sistemas son Frenos, Motor, Baterías y otros.</p>
+      <p>La regla vive solo en el backend. El formulario le pregunta a la API y muestra la respuesta antes de guardar. Señale la barra de tiempo de la captura. Es una batería con la garantía vencida.</p>
       <p>Para el equipo técnico, explique la fecha. El servidor puede estar en UTC, pero "hoy" se calcula con la fecha de Colombia. El último día de garantía cuenta como cubierto.</p>
     </aside>
   </section>
 
   <!-- 5. Contraste 2 -->
   <section class="slide" aria-label="Reclamo repetido">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 2 de 3</span></div>
     <div class="cuerpo">
       <h2>El reclamo repetido lo impide la base de datos</h2>
       <div class="dos parejo">
@@ -411,8 +381,6 @@
 
   <!-- 6. Contraste 3 -->
   <section class="slide" aria-label="Estado de cada caso">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Problema 3 de 3</span></div>
     <div class="cuerpo">
       <h2>Cada caso muestra su estado y quién debe decidir</h2>
       <div class="dos">
@@ -424,35 +392,76 @@
           <div class="bloque app">
             <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
             <ul class="lista">
-              <li>Hasta $2.000.000 aprueba el jefe de repuestos. Por encima aprueba la gerencia. Un valor de $2.000.000 exactos va al jefe de repuestos.</li>
+              <li>El listado abre con dos recuadros. Muestran cuántos casos y cuánto dinero tienen por decidir el jefe de repuestos y la gerencia. Un clic filtra esos casos.</li>
+              <li>Hasta $2.000.000 aprueba el jefe de repuestos, incluido el valor exacto. Por encima aprueba la gerencia.</li>
               <li>Un rechazo exige un motivo.</li>
               <li>La decisión es un solo UPDATE condicional. Dos decisiones simultáneas no se sobrescriben.</li>
-              <li>El listado filtra por estado y por quién debe aprobar. Busca por caso, factura, repuesto, documento o nombre.</li>
-              <li>La exportación a CSV abre bien en Excel en español.</li>
+              <li>El listado filtra por estado y busca por caso, factura, repuesto, documento o nombre. Exporta un CSV que abre bien en Excel en español.</li>
             </ul>
           </div>
         </div>
         <figure class="captura">
-          <div class="marco"><i></i><i></i><i></i><b>Detalle del caso</b></div>
+          <div class="marco"><b>Listado de solicitudes</b></div>
           <div class="vista">
-            <img src="capturas/detalle.png" alt="Pantalla de detalle de un caso de garantía, con su estado, quién debe aprobar y las acciones de aprobar o rechazar" onerror="this.closest('.captura').classList.add('sin-imagen')">
-            <div class="pendiente">Captura pendiente: capturas/detalle.png</div>
+            <img src="capturas/listado.png" alt="Listado de solicitudes de garantía. Arriba hay dos recuadros con los casos y el dinero por decidir del jefe de repuestos y de gerencia. Debajo, cada caso con su estado y quién debe aprobar" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/listado.png</div>
+          </div>
+        </figure>
+      </div>
+    </div>
+    <aside class="notas" data-tiempo="55 s">
+      <p>Primero el problema. Nadie sabe el estado de cada caso.</p>
+      <p>Señale los dos recuadros de la captura. Cada aprobador ve cuántos casos y cuánto dinero tiene por decidir, y con un clic ve solo los suyos.</p>
+      <p>La aplicación dice quién debe aprobar según el valor. Aclare el límite. Dos millones exactos van al jefe de repuestos.</p>
+      <p>Para el equipo técnico. La decisión es un UPDATE condicional, así dos personas no pueden aprobar y rechazar el mismo caso a la vez.</p>
+      <p>Los recuadros, la búsqueda y el CSV no estaban en el pedido. Dígalo en una frase y siga.</p>
+    </aside>
+  </section>
+
+  <!-- 7. Contraste 4: lectura de la factura, no solicitada -->
+  <section class="slide" aria-label="Lectura opcional de la factura con IA">
+    <div class="cuerpo">
+      <h2>La aplicación puede leer la factura con IA</h2>
+      <p class="bajada">Esto no estaba en el pedido. Es opcional y se puede dejar apagado.</p>
+      <div class="dos parejo">
+        <div class="col">
+          <div class="bloque hoy">
+            <span class="etiqueta hoy" style="align-self:flex-start">Hoy</span>
+            <p class="fuerte">Los datos de la factura se digitan a mano.</p>
+          </div>
+          <div class="bloque app">
+            <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
+            <ul class="lista">
+              <li>El empleado sube una foto o un PDF y el formulario se llena. Si la factura trae varios repuestos, elige el que se reclama.</li>
+              <li>La IA, Google Gemini, solo propone. Una persona revisa y se aplican las mismas reglas del backend.</li>
+              <li>Sin clave, la opción no aparece y lo demás funciona.</li>
+              <li>La aplicación no guarda el archivo y le pide a Google que no almacene la solicitud.</li>
+            </ul>
+          </div>
+          <div class="bloque aviso">
+            <span class="etiqueta cierre" style="align-self:flex-start">Antes de usarla con facturas reales</span>
+            <p>Con una clave gratuita, Google puede usar lo que se envía. Las facturas de clientes reales necesitan el plan pago y la autorización del cliente. Se probó con dos facturas ficticias, así que no hay una medida de precisión.</p>
+          </div>
+        </div>
+        <figure class="captura">
+          <div class="marco"><b>Solicitud nueva, con la factura leída</b></div>
+          <div class="vista">
+            <img src="capturas/lectura.png" alt="Parte superior del formulario de solicitud nueva después de subir una factura. Muestra tres repuestos leídos de la factura para elegir cuál reclama el cliente, y la barra de garantía de una batería con 6 meses de cobertura" onerror="this.closest('.captura').classList.add('sin-imagen')">
+            <div class="pendiente">Captura pendiente: capturas/lectura.png</div>
           </div>
         </figure>
       </div>
     </div>
     <aside class="notas" data-tiempo="50 s">
-      <p>Primero el problema. Nadie sabe el estado de cada caso.</p>
-      <p>La aplicación dice quién debe aprobar según el valor. Aclare el límite. Dos millones exactos van al jefe de repuestos.</p>
-      <p>Para el equipo técnico. La decisión es un UPDATE condicional, así dos personas no pueden aprobar y rechazar el mismo caso a la vez.</p>
-      <p>La búsqueda, el filtro por aprobador y el CSV no estaban en el pedido. Dígalo en una frase y siga.</p>
+      <p>Diga primero que esto no se pidió. Si no les interesa, la aplicación funciona igual sin esta opción.</p>
+      <p>Explique el flujo con la captura. Se sube la factura, el formulario se llena y la persona elige el repuesto que se reclama. La IA no decide nada. Las reglas de garantía y de duplicados son las mismas.</p>
+      <p>Sea claro con el límite. Se probó con dos facturas ficticias. No prometa precisión.</p>
+      <p>Para usarla con facturas de clientes hacen falta el plan pago de Google y la autorización del cliente.</p>
     </aside>
   </section>
 
-  <!-- 7. Contraste 4: el equipo -->
+  <!-- 8. Contraste 5: el equipo -->
   <section class="slide" aria-label="Stack y decisiones técnicas">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Para el equipo técnico</span></div>
     <div class="cuerpo">
       <h2>Está hecha con el stack que su equipo ya usa</h2>
       <div class="dos parejo">
@@ -474,11 +483,11 @@
       </div>
       <div class="tarjetas">
         <div class="tarjeta"><h3>Spring Boot y no FastAPI</h3>El compilador obliga a cubrir cada estado y cada tipo, y aquí se aprueba dinero. Spring Security permite agregar login después. FastAPI habría sido menos código.</div>
-        <div class="tarjeta"><h3>SQL directo, sin JPA</h3>Hay una sola tabla. El SQL muestra las reglas a la vista. La restricción única de PostgreSQL hace cumplir la regla principal, y varios concesionarios podrían compartir la base.</div>
+        <div class="tarjeta"><h3>SQL directo, sin JPA</h3>Son dos tablas. El SQL muestra las reglas a la vista. La restricción única de PostgreSQL hace cumplir la regla principal, y varios concesionarios podrían compartir la base.</div>
         <div class="tarjeta"><h3>Historia y pruebas</h3>Cada solicitud guarda los meses, el vencimiento y el aprobador que se aplicaron. Un cambio de política no altera casos anteriores. Las pruebas cubren los límites de fecha y valor, y los casos simultáneos corren contra un PostgreSQL real.</div>
       </div>
     </div>
-    <aside class="notas" data-tiempo="60 s">
+    <aside class="notas" data-tiempo="55 s">
       <p>Esta lámina es para el equipo técnico. Si la audiencia es solo de negocio, lea el título y el diagrama y siga.</p>
       <p>La razón del stack es una sola. Es el que ustedes ya usan, así lo pueden revisar y mantener.</p>
       <p>Reconozca el costo. FastAPI habría sido menos código. Spring Boot se eligió por los tipos y por el camino hacia el login.</p>
@@ -486,10 +495,8 @@
     </aside>
   </section>
 
-  <!-- 8. Contraste 5: límites y supuestos -->
+  <!-- 9. Contraste 6: límites y supuestos -->
   <section class="slide" aria-label="Límites, pendientes y supuestos por confirmar">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Límites y supuestos</span></div>
     <div class="cuerpo">
       <h2>Lo que falta y lo que necesito confirmar con ustedes</h2>
       <div class="dos parejo">
@@ -517,21 +524,20 @@
             <li>El límite de $2.000.000 aplica al valor tal como se digita, con IVA incluido.</li>
             <li>Los números de factura no se repiten entre concesionarios.</li>
             <li>La garantía se verifica con la fecha de registro de la solicitud.</li>
+            <li>Las baterías auxiliares y las de alto voltaje de híbridos o eléctricos también tienen 6 meses.</li>
           </ol>
         </div>
       </div>
     </div>
-    <aside class="notas" data-tiempo="50 s">
+    <aside class="notas" data-tiempo="55 s">
       <p>Diga el límite sin rodeos. No hay login, así que el rol y el nombre los declara cada persona. Era parte del alcance.</p>
       <p>Nombre los cinco pendientes sin detenerse en cada uno.</p>
-      <p>Dedique el tiempo a los supuestos. Son decisiones de negocio que usted tomó para poder terminar. Léalos uno por uno y pida que los corrijan.</p>
+      <p>Dedique el tiempo a los supuestos. Son decisiones de negocio que usted tomó para poder terminar. Son seis. Léalos uno por uno y pida que los corrijan.</p>
     </aside>
   </section>
 
-  <!-- 9. Nueva situación y pedido -->
+  <!-- 10. Nueva situación y pedido -->
   <section class="slide" aria-label="Cierre">
-    <div class="franja"></div>
-    <div class="cabecera"><span>Garantías de repuestos</span><span>Cierre</span></div>
     <div class="cuerpo">
       <div><span class="etiqueta cierre">Con la aplicación en uso</span></div>
       <h2>Los tres problemas del Excel tienen una regla que los atiende</h2>
@@ -540,11 +546,11 @@
         <li>Un repuesto de una factura se reclama una sola vez.</li>
         <li>Cada caso muestra su estado y quién debe decidir.</li>
       </ul>
-      <p class="pedido">Para seguir, les pido confirmar o corregir los cinco supuestos. Pueden probarla con <code>docker compose up</code>.</p>
+      <p class="pedido">Para seguir, les pido confirmar o corregir los seis supuestos. Pueden probarla con <code>docker compose up</code>.</p>
     </div>
     <aside class="notas" data-tiempo="25 s">
       <p>Lea las tres frases. Son los tres problemas de la segunda lámina, ahora resueltos por una regla del sistema.</p>
-      <p>Termine con el pedido. Confirmar o corregir los cinco supuestos.</p>
+      <p>Termine con el pedido. Confirmar o corregir los seis supuestos.</p>
       <p>Ofrezca la demostración en vivo y abra las preguntas. Si piden volver a los supuestos, presione la flecha izquierda una vez.</p>
     </aside>
   </section>
@@ -557,7 +563,7 @@
   <button type="button" id="btnAnterior" aria-label="Lámina anterior">Anterior</button>
   <button type="button" id="btnSiguiente" aria-label="Lámina siguiente">Siguiente</button>
   <button type="button" id="btnNotas" aria-pressed="false">Notas</button>
-  <span class="ayuda">Flechas para avanzar. N para las notas. Total sugerido 6 min 30 s.</span>
+  <span class="ayuda">Flechas para avanzar. N para las notas. Total sugerido 7 min 30 s.</span>
   <span class="numero" id="numero"></span>
 </nav>
 <div class="progreso" id="progreso"></div>

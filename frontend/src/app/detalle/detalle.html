@@ -13,8 +13,8 @@
     <article class="panel">
       <section class="pieza">
         <div>
-          <h2>{{ s.piezaReferencia }}</h2>
-          <p class="suave">{{ nombreTipo[s.piezaTipo] }}</p>
+          <h2>{{ s.piezaTipoNombre }}</h2>
+          <p class="suave">{{ s.piezaReferencia }}</p>
         </div>
         <p class="valor">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
         <p class="falla">{{ s.descripcionFalla }}</p>

@@ -32,6 +32,18 @@ PERFIL=
 
 Para borrar todos los datos y empezar de cero: `docker compose down -v`.
 
+### Lectura de facturas con IA, opcional
+
+El formulario puede llenarse con una foto o un PDF de la factura. Para activarlo, agregue una clave de Gemini al archivo `.env` y vuelva a ejecutar `docker compose up`:
+
+```bash
+GEMINI_API_KEY=su-clave
+```
+
+Sin clave, la opción no aparece y todo lo demás funciona igual. Para probarla hay dos facturas ficticias: [docs/factura-foto.jpg](docs/factura-foto.jpg), que imita una foto de celular y se generó con IA, y [docs/factura-ejemplo.png](docs/factura-ejemplo.png), con más piezas y el IVA aparte.
+
+**No use facturas reales con una clave gratuita.** Los [términos de Gemini](https://ai.google.dev/gemini-api/terms) permiten a Google usar lo que se envía en el plan gratuito y piden no mandar datos personales. En el plan pago Google no usa esos datos para mejorar sus productos.
+
 ### Desarrollo y pruebas
 
 Necesita Java 21, Node 24 y Docker encendido.
@@ -51,6 +63,8 @@ npm test -- --watch=false
 
 En Windows use `mvnw.cmd` en lugar de `./mvnw`.
 
+Las migraciones nuevas van en `backend/src/main/resources/db/migration` con la fecha y la hora como versión: `VAAAAMMDDHHMM__descripcion.sql`. Así dos personas que cambian la base al tiempo no eligen el mismo número. La primera se llama `V1` porque es anterior a esta convención, y una migración publicada no se renombra.
+
 ## Decisiones
 
 El detalle, con los diagramas, está en [docs/arquitectura.md](docs/arquitectura.md).
@@ -63,9 +77,13 @@ El detalle, con los diagramas, está en [docs/arquitectura.md](docs/arquitectura
 
 **El duplicado lo impide la base de datos.** Consultar antes de insertar no basta: dos personas pueden registrar la misma pieza al mismo tiempo. Una restricción única sobre factura y referencia lo evita siempre. `FV-1023`, `fv 1023` y `FV1023` cuentan como la misma factura.
 
-**SQL directo y no JPA.** Hay una sola tabla. Con `JdbcClient` se ven las dos sentencias que protegen las reglas: el `INSERT` que no admite duplicados y el `UPDATE` que solo decide si el caso sigue pendiente.
+**SQL directo y no JPA.** Hay dos tablas. Con `JdbcClient` se ven las dos sentencias que protegen las reglas: el `INSERT` que no admite duplicados y el `UPDATE` que solo decide si el caso sigue pendiente.
 
 **Cada solicitud guarda las reglas que se le aplicaron.** Los meses, el vencimiento y el aprobador quedan en la fila. Un cambio de política no altera los casos anteriores.
+
+**Las piezas salen de un catálogo en la base de datos.** Son unos 120 tipos agrupados por sistema, y cada uno trae sus meses de garantía. Agregar una pieza o cambiar un plazo es cambiar un dato, no el código.
+
+**La IA llena el formulario, pero no decide.** Gemini lee la factura y propone los datos. Una persona los revisa, y al registrar pasan por las mismas reglas que un dato escrito a mano. Si Gemini falla, se escribe a mano. La petición lleva `store: false` para que Google no la guarde, y la aplicación tampoco guarda el archivo.
 
 ### Lo que agregué sin que lo pidieran
 
@@ -73,20 +91,22 @@ El detalle, con los diagramas, está en [docs/arquitectura.md](docs/arquitectura
 - El listado muestra cuántos casos y cuánta plata tiene por decidir cada aprobador. Un clic filtra los suyos.
 - El listado busca por caso, cliente, documento, factura o pieza.
 - El listado filtrado se exporta a un CSV que abre bien en Excel en español.
+- La lectura opcional de la factura desde una foto o un PDF.
 
 ## Supuestos
 
-Estos cinco cambian el comportamiento y conviene confirmarlos con el jefe de repuestos:
+Estos seis cambian el comportamiento y conviene confirmarlos con el jefe de repuestos:
 
 1. **Un rechazo es definitivo.** La pieza no se puede volver a reclamar. Si se quiere permitir, la restricción única pasa a ignorar las rechazadas.
 2. **Una factura con dos piezas iguales admite un solo reclamo.** Para admitir más habría que registrar la cantidad vendida o el serial.
 3. **El tope de $2.000.000 se compara con el valor que se escribe**, con IVA incluido. Exactamente $2.000.000 lo aprueba el jefe de repuestos.
 4. **Los números de factura no se repiten entre concesionarios del grupo.** Si se repiten, hay que agregar la sede a la restricción.
 5. **La garantía se evalúa el día del registro**, no el día en que el cliente llegó al mostrador.
+6. **Todas las baterías tienen 6 meses**, también la auxiliar y la de alto voltaje de híbridos y eléctricos, porque el mensaje no distingue. La de alto voltaje suele tener otra garantía de fábrica.
 
 Otros supuestos:
 
-- El mensaje no trae un dato para saber si la pieza es una batería, así que el formulario lo pregunta.
+- El mensaje no trae un dato para saber si la pieza es una batería, así que el formulario pide elegir el tipo en el catálogo. Los nombres son los de uso común en Colombia y hay que contrastarlos con los del inventario.
 - El día del vencimiento todavía está cubierto. "Hoy" es la fecha de Colombia, aunque el servidor esté en otra zona horaria.
 - Si el mes de vencimiento es más corto, vence el último día: 31 de agosto más 6 meses es el 28 o 29 de febrero.
 - El valor se maneja en pesos enteros, sin centavos.
@@ -96,6 +116,8 @@ Otros supuestos:
 
 Como no hay login, quien decide escribe su nombre y elige su cargo. La aplicación impide que el cargo equivocado decida, pero no puede comprobar que la persona sea quien dice ser. Con el login, el cargo saldría de la sesión.
 
+Por la misma razón, cualquiera que abra la aplicación puede gastar la cuota de Gemini si la clave está activa.
+
 ## Pendiente y cómo lo haría
 
 | Pendiente | Cómo |
@@ -103,6 +125,8 @@ Como no hay login, quien decide escribe su nombre y elige su cargo. La aplicaci�
 | Login y roles | Spring Security con OIDC contra el directorio del grupo. El cargo y el nombre dejan de venir en la petición y salen de la sesión. |
 | Importar el Excel actual | Un comando que lee el archivo, aplica las mismas reglas y entrega un reporte de las filas vencidas o repetidas para que alguien las revise. |
 | Tipo y valor desde el inventario | Consultar la factura en el ERP para no depender de lo que se escriba a mano. |
+| Usar la lectura de facturas en producción | Un proyecto de Gemini con facturación, la autorización de los clientes para tratar sus datos (Ley 1581 de 2012) y una medición de aciertos con facturas reales del concesionario. |
+| Alertas de casos parecidos | Avisar al aprobador si el número de factura difiere en un dígito de otro ya reclamado, o si una referencia de batería se registró como otra pieza. |
 | Fotos de la pieza | Archivos en un almacenamiento de objetos y una tabla `adjunto` ligada a la solicitud. |
 | Avisar al aprobador | Un correo al registrar, enviado después de guardar para que una falla del correo no pierda la solicitud. |
 | Paginación | Hoy el listado trae todos los casos. Agregaría página y tamaño en la API cuando pasen de unos cientos. |
@@ -115,11 +139,15 @@ backend/src/main/java/co/concesionario/garantias
   dominio/      reglas puras, sin Spring ni base de datos
   aplicacion/   casos de uso: registrar, aprobar, rechazar, listar
   datos/        SQL
+  lectura/      lectura de facturas con Gemini
   web/          API REST, validación, errores y CSV
 frontend/src/app
   listado/  nueva/  detalle/    una carpeta por pantalla
+  lector-factura/               subir la factura y elegir la pieza
   linea-garantia.ts             la línea de tiempo de la garantía
 docs/
   arquitectura.md      diagramas y decisiones
+  factura-foto.jpg     factura ficticia, como foto de celular
+  factura-ejemplo.png  factura ficticia con el IVA discriminado
   presentacion.html    presentación del proyecto, se abre en el navegador
 ```

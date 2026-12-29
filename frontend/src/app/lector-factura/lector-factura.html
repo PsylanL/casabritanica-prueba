@@ -1,0 +1,61 @@
+@if (lectura.hasValue() && lectura.value().disponible) {
+  <section class="panel" aria-label="Leer la factura">
+    <div class="pedido">
+      <div>
+        <h2>¿Tiene la factura a la mano?</h2>
+        <p class="suave">
+          Suba una foto o un PDF para llenar los datos. El archivo se envía a Google Gemini y esta
+          aplicación no lo guarda.
+        </p>
+      </div>
+      <label class="subir" [class.ocupado]="leyendo()">
+        <input
+          #selector
+          type="file"
+          class="solo-lector"
+          accept="image/jpeg,image/png,image/webp,application/pdf"
+          [disabled]="leyendo()"
+          (change)="leer(selector)"
+        />
+        {{ leyendo() ? 'Leyendo la factura' : 'Subir factura' }}
+      </label>
+    </div>
+
+    @if (leyendo()) {
+      <div class="lineas" role="status">
+        <span class="solo-lector">Leyendo la factura</span>
+        <i class="hueso"></i><i class="hueso"></i>
+      </div>
+    }
+    @if (error(); as mensaje) {
+      <p class="aviso" role="alert">{{ mensaje }}</p>
+    }
+    @if (lista()) {
+      <div class="resultado">
+        @if (piezas().length > 1) {
+          <h3 id="titulo-piezas">¿Cuál pieza reclama el cliente?</h3>
+          <ul aria-labelledby="titulo-piezas">
+            @for (pieza of piezas(); track $index) {
+              <li>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="elegida() === pieza"
+                  (click)="elegir(pieza)"
+                >
+                  <span>
+                    <strong>{{ pieza.referencia ?? 'Sin referencia' }}</strong>
+                    {{ pieza.descripcion }}
+                  </span>
+                  <span class="valor">{{
+                    pieza.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+                  }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <p role="status">Compare los datos con la factura antes de registrar.</p>
+      </div>
+    }
+  </section>
+}
