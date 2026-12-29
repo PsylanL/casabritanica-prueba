@@ -3,6 +3,7 @@ package co.concesionario.garantias.web;
 import java.time.LocalDate;
 
 import co.concesionario.garantias.dominio.NuevaSolicitud;
+import co.concesionario.garantias.dominio.Texto;
 import co.concesionario.garantias.dominio.TipoPieza;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
@@ -40,14 +41,25 @@ record PeticionRegistro(
 
 		@NotNull(message = "Escriba el valor de la pieza.")
 		@Positive(message = "El valor debe ser mayor que cero.")
-		@Max(value = 999_999_999_999L, message = "El valor es demasiado alto.")
+		@Max(value = VALOR_MAXIMO, message = "El valor es demasiado alto.")
 		Long valor,
 
 		@NotBlank(message = "Describa la falla.")
 		@Size(max = 1000, message = "Use máximo 1000 caracteres.")
 		String descripcionFalla) {
 
+	static final long VALOR_MAXIMO = 999_999_999_999L;
+
 	private static final String CON_LETRA_O_NUMERO = "(?s)\\s*|.*[\\p{L}\\p{N}].*";
+
+	/** Se limpia antes de validar, para que un texto de blancos invisibles cuente como vacío. */
+	PeticionRegistro {
+		clienteDocumento = Texto.limpiar(clienteDocumento);
+		clienteNombre = Texto.limpiar(clienteNombre);
+		facturaNumero = Texto.limpiar(facturaNumero);
+		piezaReferencia = Texto.limpiar(piezaReferencia);
+		descripcionFalla = Texto.limpiar(descripcionFalla);
+	}
 
 	NuevaSolicitud aDominio() {
 		return new NuevaSolicitud(clienteDocumento, clienteNombre, facturaNumero, facturaFecha, piezaReferencia,

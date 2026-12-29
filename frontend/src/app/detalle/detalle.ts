@@ -4,7 +4,10 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Campo } from '../campo';
+import { fechaEnColombia } from '../fechas';
+import { LineaGarantia } from '../linea-garantia';
 import {
+  APROBADOR_EN_FRASE,
   Aprobador,
   Decision,
   NOMBRE_APROBADOR,
@@ -16,7 +19,7 @@ import {
 } from '../solicitudes';
 
 @Component({
-  imports: [Campo, CurrencyPipe, DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [Campo, CurrencyPipe, DatePipe, LineaGarantia, ReactiveFormsModule, RouterLink],
   selector: 'app-detalle',
   styleUrl: './detalle.css',
   templateUrl: './detalle.html',
@@ -27,6 +30,7 @@ export class Detalle {
   readonly id = input.required<string>();
 
   protected readonly nombreAprobador = NOMBRE_APROBADOR;
+  protected readonly aprobadorEnFrase = APROBADOR_EN_FRASE;
   protected readonly nombreEstado = NOMBRE_ESTADO;
   protected readonly nombreTipo = NOMBRE_TIPO;
   protected readonly horaColombia = '-0500';
@@ -38,17 +42,28 @@ export class Detalle {
     const error = this.solicitud.error();
     return error ? leerProblema(error).detail : null;
   });
+  protected readonly registrada = computed(() =>
+    this.solicitud.hasValue() ? fechaEnColombia(new Date(this.solicitud.value().creadoEn)) : '',
+  );
 
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     rol: '' as Aprobador | '',
     nombre: '',
     motivo: '',
   });
+  protected readonly accion = signal<Decision['accion'] | null>(null);
   protected readonly enviando = signal(false);
   protected readonly errores = signal<Record<string, string>>({});
   protected readonly aviso = signal<string | null>(null);
 
-  protected decidir(accion: Decision['accion'], solicitud: Solicitud) {
+  protected elegir(accion: Decision['accion']) {
+    this.accion.set(accion);
+    this.errores.set({});
+    this.aviso.set(null);
+  }
+
+  protected decidir(solicitud: Solicitud) {
+    const accion = this.accion();
     const { rol, nombre, motivo } = this.formulario.getRawValue();
     const errores: Record<string, string> = {};
     if (!rol) {
@@ -62,13 +77,7 @@ export class Detalle {
     }
     this.errores.set(errores);
     this.aviso.set(null);
-    if (!rol || Object.keys(errores).length > 0) {
-      return;
-    }
-    const verbo = accion === 'APROBAR' ? 'aprobar' : 'rechazar';
-    if (
-      !confirm(`¿Confirma que quiere ${verbo} ${solicitud.numero}? No se puede cambiar después.`)
-    ) {
+    if (!accion || !rol || Object.keys(errores).length > 0 || this.enviando()) {
       return;
     }
 

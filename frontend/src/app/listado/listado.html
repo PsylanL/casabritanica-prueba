@@ -1,88 +1,98 @@
-<div class="encabezado">
-  <h1>Solicitudes de garantía</h1>
-  <a class="boton principal" routerLink="/solicitudes/nueva">Nueva solicitud</a>
-</div>
+<h1>Solicitudes de garantía</h1>
 
-<nav class="pestanas" aria-label="Filtrar por estado">
-  @for (pestana of pestanas; track pestana.nombre) {
+<section class="colas" aria-label="Pendientes por aprobador">
+  @for (cola of colas(); track cola.aprobador) {
     <a
       routerLink="/solicitudes"
-      [queryParams]="{ estado: pestana.estado }"
-      queryParamsHandling="merge"
-      [class.activa]="(estado() ?? null) === pestana.estado"
-      [attr.aria-current]="(estado() ?? null) === pestana.estado ? 'page' : null"
-      >{{ pestana.nombre }}</a
+      [queryParams]="
+        aprobador() === cola.aprobador ? {} : { estado: 'PENDIENTE', aprobador: cola.aprobador }
+      "
+      [class.activa]="aprobador() === cola.aprobador"
+      [class.cargando]="cola.cantidad === undefined"
+      [attr.aria-current]="aprobador() === cola.aprobador ? 'true' : null"
     >
+      <span class="quien">{{ nombreAprobador[cola.aprobador] }}</span>
+      <span class="cuantas">
+        <strong>{{ cola.cantidad ?? 0 }}</strong> por decidir
+      </span>
+      <span class="cuanto">{{
+        cola.valor ?? 0 | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+      }}</span>
+    </a>
   }
-</nav>
+</section>
 
-<div class="filtros">
+<div class="controles">
+  <nav aria-label="Filtrar por estado">
+    @for (pestana of pestanas; track pestana.nombre) {
+      <a
+        routerLink="/solicitudes"
+        [queryParams]="{ estado: pestana.estado, aprobador: null }"
+        queryParamsHandling="merge"
+        [class.activa]="(estado() ?? null) === pestana.estado"
+        [attr.aria-current]="(estado() ?? null) === pestana.estado ? 'page' : null"
+        >{{ pestana.nombre }}</a
+      >
+    }
+  </nav>
   <input
     #busqueda
     type="search"
     aria-label="Buscar"
-    placeholder="Buscar por caso, cliente, documento, factura o pieza"
+    placeholder="Caso, cliente, documento, factura o pieza"
     [value]="texto() ?? ''"
     (input)="buscar(busqueda.value)"
   />
-  <select
-    #quien
-    aria-label="Quién debe aprobar"
-    [value]="aprobador() ?? ''"
-    (change)="filtrar({ aprobador: quien.value || null })"
-  >
-    <option value="">Cualquier aprobador</option>
-    <option value="JEFE_REPUESTOS">Jefe de repuestos</option>
-    <option value="GERENCIA">Gerencia</option>
-  </select>
-  <a class="boton" [href]="enlaceCsv()" download>Exportar a Excel</a>
 </div>
 
 @if (error(); as mensaje) {
   <p class="aviso" role="alert">
     {{ mensaje }}
-    <button class="boton" type="button" (click)="solicitudes.reload()">Reintentar</button>
+    <button class="enlace" type="button" (click)="solicitudes.reload()">Reintentar</button>
   </p>
-} @else if (solicitudes.hasValue()) {
-  @if (solicitudes.value().length > 0) {
-    <div class="panel tabla">
-      <table>
-        <thead>
+} @else if (filas(); as lista) {
+  @if (lista.length > 0) {
+    <table [class.actualizando]="solicitudes.isLoading()">
+      <thead>
+        <tr>
+          <th>Caso</th>
+          <th>Cliente</th>
+          <th>Pieza</th>
+          <th class="valor">Valor</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of lista; track s.id) {
           <tr>
-            <th>Caso</th>
-            <th>Cliente</th>
-            <th>Pieza</th>
-            <th class="numero">Valor</th>
-            <th>Garantía hasta</th>
-            <th>Debe aprobar</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of solicitudes.value(); track s.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/solicitudes', s.id]">{{ s.numero }}</a>
-              </td>
-              <td>
-                {{ s.clienteNombre }}<br /><span class="suave">{{ s.clienteDocumento }}</span>
-              </td>
-              <td>
-                {{ s.piezaReferencia }}<br /><span class="suave"
-                  >Factura {{ s.facturaNumero }}</span
+            <td class="caso">
+              <a [routerLink]="['/solicitudes', s.id]">{{ s.numero }}</a>
+            </td>
+            <td class="cliente">
+              {{ s.clienteNombre }}
+              <span class="segunda">{{ s.clienteDocumento }}</span>
+            </td>
+            <td class="pieza">
+              {{ s.piezaReferencia }}
+              <span class="segunda">Factura {{ s.facturaNumero }}</span>
+            </td>
+            <td class="valor">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+            <td class="situacion">
+              <span class="estado" [class]="s.estado">{{ nombreEstado[s.estado] }}</span>
+              @if (s.estado === 'PENDIENTE') {
+                <span class="segunda"
+                  >Debe aprobar {{ aprobadorEnFrase[s.aprobador] }}. Registrada
+                  {{ haceCuanto(s.creadoEn) }}</span
                 >
-              </td>
-              <td class="numero">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
-              <td>{{ s.garantiaVence | date: 'dd/MM/yyyy' }}</td>
-              <td>{{ nombreAprobador[s.aprobador] }}</td>
-              <td>
-                <span class="estado" [class]="s.estado">{{ nombreEstado[s.estado] }}</span>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+              } @else {
+                <span class="segunda">{{ s.decididoPor }}, {{ haceCuanto(s.decididoEn!) }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <a class="exportar" [href]="enlaceCsv()" download>Exportar esta lista a Excel</a>
   } @else if (hayFiltros()) {
     <p class="panel">
       Ninguna solicitud cumple estos filtros. <a routerLink="/solicitudes">Quitar filtros</a>
@@ -93,5 +103,13 @@
     </p>
   }
 } @else {
-  <p class="suave">Cargando solicitudes</p>
+  <div class="esqueleto" role="status">
+    <span class="solo-lector">Cargando solicitudes</span>
+    @for (fila of [1, 2, 3, 4, 5, 6]; track fila) {
+      <div class="fila-esqueleto">
+        <i class="hueso"></i><i class="hueso"></i><i class="hueso"></i><i class="hueso"></i
+        ><i class="hueso"></i>
+      </div>
+    }
+  </div>
 }

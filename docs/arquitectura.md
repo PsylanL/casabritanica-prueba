@@ -118,7 +118,9 @@ Los errores usan el formato estándar `ProblemDetail` (RFC 9457), con un campo `
 |---|---|
 | 400 | `DATOS_INVALIDOS`, `MOTIVO_REQUERIDO` |
 | 403 | `APROBADOR_INCORRECTO` |
-| 404 | `SOLICITUD_NO_EXISTE` |
+| 404 | `SOLICITUD_NO_EXISTE`, `RUTA_NO_EXISTE` |
+| 405 | `METODO_NO_PERMITIDO` |
+| 406 y 415 | `FORMATO_NO_ADMITIDO` |
 | 409 | `PIEZA_YA_RECLAMADA`, `SOLICITUD_YA_DECIDIDA` |
 | 422 | `GARANTIA_VENCIDA`, `FECHA_FACTURA_FUTURA` |
 
@@ -135,6 +137,6 @@ Los errores usan el formato estándar `ProblemDetail` (RFC 9457), con un campo `
 ## Pruebas
 
 - **Reglas:** el día exacto del vencimiento, el fin de mes, el tope de $2.000.000 y la comparación de facturas.
-- **API:** corren contra un PostgreSQL real que Testcontainers crea y borra. Incluyen ocho registros y ocho decisiones simultáneas.
+- **API:** corren contra un PostgreSQL real que Testcontainers crea y borra. Incluyen ocho registros y ocho decisiones simultáneas, y un duplicado que va directo a la base sin la consulta previa.
 - **Zona horaria:** el reloj de las pruebas está fijo a las 10:30 p. m. en Bogotá, cuando en UTC ya es el día siguiente.
-- **Frontend:** la lectura de valores en pesos y el formulario de registro.
+- **Frontend:** la lectura de valores en pesos, las fechas en Colombia y el formulario de registro.

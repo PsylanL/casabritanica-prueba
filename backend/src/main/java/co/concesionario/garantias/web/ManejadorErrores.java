@@ -62,6 +62,20 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
 				status, request);
 	}
 
+	/** Los errores que arma Spring llegan sin cuerpo y en inglés. Aquí reciben el mismo formato que los demás. */
+	@Override
+	protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object cuerpo, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		Object respuesta = cuerpo != null ? cuerpo : switch (status.value()) {
+			case 400 -> problema(status, "DATOS_INVALIDOS", "Falta un parámetro o tiene un valor inválido.");
+			case 404 -> problema(status, "RUTA_NO_EXISTE", "Esta dirección no existe.");
+			case 405 -> problema(status, "METODO_NO_PERMITIDO", "Esta dirección no admite esa operación.");
+			case 406, 415 -> problema(status, "FORMATO_NO_ADMITIDO", "La API recibe y responde JSON.");
+			default -> problema(status, "ERROR", "No se pudo procesar la petición.");
+		};
+		return super.handleExceptionInternal(e, respuesta, headers, status, request);
+	}
+
 	private static ProblemDetail problema(HttpStatusCode estado, String codigo, String detalle) {
 		ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, detalle);
 		problema.setProperty("codigo", codigo);

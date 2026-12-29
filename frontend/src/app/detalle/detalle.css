@@ -1,15 +1,55 @@
 .columnas {
   display: grid;
-  grid-template-columns: 1fr 22rem;
+  grid-template-columns: 1fr 360px;
   align-items: start;
-  gap: 1.25rem;
+  gap: 24px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 .estado {
+  padding: 4px 10px;
+  font:
+    600 1.05rem/1.3 'Barlow',
+    sans-serif;
+}
+
+article {
+  display: grid;
+  gap: 32px;
+}
+
+article section {
+  display: grid;
+  gap: 8px;
+}
+
+.pieza {
+  grid-template-columns: 1fr auto;
+}
+
+.pieza h2,
+.valor {
+  font: 600 1.6rem/1.25 var(--titulos);
+}
+
+.falla {
+  grid-column: 1 / -1;
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 dl {
   display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 0.6rem 1rem;
-  margin: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--linea);
 }
 
 dt {
@@ -17,26 +57,74 @@ dt {
 }
 
 dd {
-  margin: 0;
   overflow-wrap: anywhere;
 }
 
-.parrafo {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
+.decision,
+.datos-decision,
+.huesos,
 form {
   display: grid;
-  gap: 1rem;
+  gap: 16px;
 }
 
-.acciones {
+.datos-decision {
+  animation: aparecer 180ms ease-out;
+}
+
+.huesos {
+  align-content: start;
+  min-height: 240px;
+}
+
+.hueso.titulo {
+  width: 220px;
+  height: 32px;
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.opciones label {
   display: flex;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea-control);
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
 }
 
-@media (max-width: 800px) {
+.opciones label:has(:checked) {
+  border-color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.opciones .rechazo:has(:checked) {
+  border-color: var(--rojo);
+  background: var(--rojo-claro);
+}
+
+.opciones input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--verde);
+}
+
+.opciones .rechazo input {
+  accent-color: var(--rojo);
+}
+
+@media (max-width: 860px) {
   .columnas {
     grid-template-columns: 1fr;
   }

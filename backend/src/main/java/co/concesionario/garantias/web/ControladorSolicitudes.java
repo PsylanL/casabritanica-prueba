@@ -15,6 +15,8 @@ import co.concesionario.garantias.dominio.Solicitud;
 import co.concesionario.garantias.dominio.TipoPieza;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +44,7 @@ class ControladorSolicitudes {
 	@Operation(summary = "Calcula hasta cuándo cubre la garantía y quién debe aprobar, sin registrar nada")
 	@GetMapping("/cobertura")
 	RespuestaCobertura cobertura(@RequestParam LocalDate facturaFecha, @RequestParam TipoPieza piezaTipo,
-			@RequestParam(required = false) Long valor) {
+			@RequestParam(required = false) @Positive @Max(PeticionRegistro.VALOR_MAXIMO) Long valor) {
 		Cobertura cobertura = servicio.consultarCobertura(facturaFecha, piezaTipo);
 		return new RespuestaCobertura(cobertura.mesesGarantia(), cobertura.vence(), cobertura.vigente(),
 				valor == null ? null : Aprobador.paraValor(valor));

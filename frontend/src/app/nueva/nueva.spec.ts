@@ -50,7 +50,7 @@ describe('Nueva solicitud', () => {
       .expectOne((r) => r.url === '/api/cobertura' && r.params.get('valor') === '2000001')
       .flush({ mesesGarantia: 12, vence: '2027-10-01', vigente: true, aprobador: 'GERENCIA' });
     await fixture.whenStable();
-    expect(pagina.querySelector('aside')!.textContent).toContain('Gerencia');
+    expect(pagina.querySelector('aside')!.textContent).toContain('La debe aprobar gerencia');
   });
 
   it('enlaza el caso existente cuando la pieza ya se reclamó', async () => {

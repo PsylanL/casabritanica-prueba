@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ReglasTest {
 
@@ -39,6 +40,12 @@ class ReglasTest {
 	@Test
 	void laClaveIgnoraMayusculasEspaciosYGuiones() {
 		assertThat(Clave.de(" fv 1023 ")).isEqualTo(Clave.de("FV-1023")).isEqualTo("FV1023");
+	}
+
+	@ParameterizedTest(name = "U+{0} se ignora")
+	@ValueSource(strings = { "00A0", "200B", "2011", "2013", "2014", "2212" })
+	void laClaveIgnoraBlancosInvisiblesYOtrosGuiones(String codigo) {
+		assertThat(Clave.de("FV" + Character.toString(Integer.parseInt(codigo, 16)) + "1023")).isEqualTo("FV1023");
 	}
 
 	@Test

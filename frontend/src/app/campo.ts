@@ -23,8 +23,8 @@ import { Component, input } from '@angular/core';
     .error {
       display: block;
       margin-top: 0.25rem;
-      color: var(--rechazada);
-      font-size: 0.9rem;
+      color: var(--rojo);
+      font-size: 0.95rem;
     }
   `,
 })

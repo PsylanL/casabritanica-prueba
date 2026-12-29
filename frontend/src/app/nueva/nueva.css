@@ -1,59 +1,104 @@
 .columnas {
   display: grid;
-  grid-template-columns: 1fr 19rem;
+  grid-template-columns: 1fr 340px;
   align-items: start;
-  gap: 1.25rem;
+  gap: 24px;
+}
+
+form,
+form section,
+aside {
+  display: grid;
+  gap: 16px;
+}
+
+form {
+  gap: 32px;
 }
 
 aside {
   position: sticky;
-  top: 1rem;
-}
-
-aside p {
-  margin: 0 0 0.75rem;
+  top: 24px;
 }
 
 .fila {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 16px;
 }
 
 fieldset {
-  margin: 0 0 1rem;
+  min-width: 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 
 legend {
+  margin-bottom: 4px;
   padding: 0;
   font-weight: 600;
 }
 
-fieldset label {
-  margin-right: 1.25rem;
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.opciones label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea-control);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+}
+
+.opciones label:has(:checked) {
+  border-color: var(--verde);
+  background: var(--verde-claro);
+}
+
+.opciones input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--verde);
 }
 
 .error {
-  display: block;
-  color: var(--rechazada);
-  font-size: 0.9rem;
+  color: var(--rojo);
 }
 
-.acciones {
-  margin-top: 1.25rem;
+.boton {
+  justify-self: start;
 }
 
-@media (max-width: 800px) {
-  .columnas,
+@media (max-width: 860px) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+
+  /* En el teléfono el resultado queda a la vista mientras se llena el formulario. */
+  aside {
+    order: -1;
+    top: 0;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 480px) {
   .fila {
     grid-template-columns: 1fr;
   }
 
-  aside {
-    position: static;
-    order: -1;
+  .opciones {
+    gap: 8px;
   }
 }

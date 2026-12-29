@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -10,15 +9,18 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Campo } from '../campo';
+import { fechaEnColombia } from '../fechas';
+import { LineaGarantia } from '../linea-garantia';
 import { escribirPesos, leerPesos } from '../pesos';
 import {
+  APROBADOR_EN_FRASE,
   Cobertura,
-  NOMBRE_APROBADOR,
   Problema,
   SolicitudesApi,
   TipoPieza,
   leerProblema,
 } from '../solicitudes';
+import { ultimoValor } from '../ultimo-valor';
 
 function conTexto(control: AbstractControl<string>) {
   return control.value.trim() ? null : { mensaje: 'Este dato es obligatorio.' };
@@ -32,7 +34,7 @@ function valorEnPesos(control: AbstractControl<string>) {
 }
 
 @Component({
-  imports: [Campo, DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [Campo, LineaGarantia, ReactiveFormsModule, RouterLink],
   selector: 'app-nueva',
   styleUrl: './nueva.css',
   templateUrl: './nueva.html',
@@ -42,7 +44,8 @@ export class Nueva {
   private readonly router = inject(Router);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly nombreAprobador = NOMBRE_APROBADOR;
+  protected readonly aprobadorEnFrase = APROBADOR_EN_FRASE;
+  protected readonly hoy = fechaEnColombia(new Date());
   protected readonly guardando = signal(false);
   protected readonly problema = signal<Problema | null>(null);
 
@@ -77,6 +80,7 @@ export class Nueva {
     const params = this.consulta();
     return params && { url: '/api/cobertura', params };
   });
+  protected readonly garantia = ultimoValor(this.cobertura);
   protected readonly errorCobertura = computed(() => {
     const error = this.cobertura.error();
     return error ? leerProblema(error).detail : null;
@@ -127,6 +131,8 @@ export class Nueva {
   }
 
   private enfocarPrimerError() {
-    this.elemento.nativeElement.querySelector<HTMLElement>('form .ng-invalid')?.focus();
+    this.elemento.nativeElement
+      .querySelector<HTMLElement>('form input.ng-invalid, form textarea.ng-invalid')
+      ?.focus();
   }
 }

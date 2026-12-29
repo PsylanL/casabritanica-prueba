@@ -14,7 +14,6 @@ import co.concesionario.garantias.dominio.NuevaSolicitud;
 import co.concesionario.garantias.dominio.ReglaIncumplida;
 import co.concesionario.garantias.dominio.ReglaIncumplida.Codigo;
 import co.concesionario.garantias.dominio.Solicitud;
-import co.concesionario.garantias.dominio.Texto;
 import co.concesionario.garantias.dominio.TipoPieza;
 import org.springframework.stereotype.Service;
 
@@ -60,10 +59,10 @@ public class ServicioSolicitudes {
 	}
 
 	public Solicitud rechazar(long id, Aprobador rol, String nombre, String motivo) {
-		if (motivo == null || Texto.limpiar(motivo).isEmpty()) {
+		if (motivo == null || motivo.isBlank()) {
 			throw new ReglaIncumplida(Codigo.MOTIVO_REQUERIDO, "Escriba el motivo del rechazo.");
 		}
-		return decidir(id, rol, EstadoSolicitud.RECHAZADA, nombre, Texto.limpiar(motivo));
+		return decidir(id, rol, EstadoSolicitud.RECHAZADA, nombre, motivo);
 	}
 
 	public Solicitud consultar(long id) {
@@ -81,7 +80,7 @@ public class ServicioSolicitudes {
 			throw new ReglaIncumplida(Codigo.APROBADOR_INCORRECTO,
 					"Esta solicitud la debe decidir: %s.".formatted(solicitud.aprobador().nombre()));
 		}
-		return repositorio.decidir(id, estado, Texto.limpiar(nombre), motivo, reloj.instant())
+		return repositorio.decidir(id, estado, nombre, motivo, reloj.instant())
 			.orElseThrow(() -> new ReglaIncumplida(Codigo.SOLICITUD_YA_DECIDIDA,
 					"Esta solicitud ya fue decidida. Actualice la página para ver el resultado."));
 	}

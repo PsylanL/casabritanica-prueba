@@ -1,13 +1,18 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   template: `
     <header>
-      <a routerLink="/solicitudes">Garantías de repuestos</a>
+      <div class="barra">
+        <a class="nombre" routerLink="/solicitudes">Garantías de repuestos</a>
+        <a class="nueva" routerLink="/solicitudes/nueva" routerLinkActive="activa"
+          >Nueva solicitud</a
+        >
+      </div>
     </header>
     <main>
       <router-outlet />

@@ -1,11 +1,21 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { HttpParams, httpResource } from '@angular/common/http';
 import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Estado, NOMBRE_APROBADOR, NOMBRE_ESTADO, Solicitud, leerProblema } from '../solicitudes';
+import { haceCuanto } from '../fechas';
+import {
+  APROBADOR_EN_FRASE,
+  Aprobador,
+  Estado,
+  NOMBRE_APROBADOR,
+  NOMBRE_ESTADO,
+  Solicitud,
+  leerProblema,
+} from '../solicitudes';
+import { ultimoValor } from '../ultimo-valor';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, RouterLink],
   selector: 'app-listado',
   styleUrl: './listado.css',
   templateUrl: './listado.html',
@@ -21,6 +31,8 @@ export class Listado {
 
   protected readonly nombreEstado = NOMBRE_ESTADO;
   protected readonly nombreAprobador = NOMBRE_APROBADOR;
+  protected readonly aprobadorEnFrase = APROBADOR_EN_FRASE;
+  protected readonly haceCuanto = haceCuanto;
   protected readonly pestanas: { estado: Estado | null; nombre: string }[] = [
     { estado: null, nombre: 'Todas' },
     { estado: 'PENDIENTE', nombre: 'Pendientes' },
@@ -46,6 +58,7 @@ export class Listado {
     url: '/api/solicitudes',
     params: this.parametros(),
   }));
+  protected readonly filas = ultimoValor(this.solicitudes);
   protected readonly hayFiltros = computed(() => this.parametros().keys().length > 0);
   protected readonly enlaceCsv = computed(() => {
     const consulta = this.parametros().toString();
@@ -56,16 +69,33 @@ export class Listado {
     return error ? leerProblema(error).detail : null;
   });
 
+  private readonly pendientes = httpResource<Solicitud[]>(
+    () => '/api/solicitudes?estado=PENDIENTE',
+  );
+
+  /** Lo que tiene por decidir cada aprobador, sin importar los filtros del listado. */
+  protected readonly colas = computed(() => {
+    const pendientes = this.pendientes.hasValue() ? this.pendientes.value() : null;
+    return (['JEFE_REPUESTOS', 'GERENCIA'] satisfies Aprobador[]).map((aprobador) => {
+      const suyas = pendientes?.filter((s) => s.aprobador === aprobador);
+      return {
+        aprobador,
+        cantidad: suyas?.length,
+        valor: suyas?.reduce((suma, s) => suma + s.valor, 0),
+      };
+    });
+  });
+
   protected buscar(texto: string) {
     clearTimeout(this.esperaBusqueda);
-    this.esperaBusqueda = setTimeout(() => this.filtrar({ texto: texto.trim() || null }), 300);
-  }
-
-  protected filtrar(cambio: { aprobador?: string | null; texto?: string | null }) {
-    this.router.navigate(['/solicitudes'], {
-      queryParams: cambio,
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.esperaBusqueda = setTimeout(
+      () =>
+        this.router.navigate(['/solicitudes'], {
+          queryParams: { texto: texto.trim() ? texto : null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        }),
+      300,
+    );
   }
 }

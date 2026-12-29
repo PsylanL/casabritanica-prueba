@@ -69,8 +69,9 @@ El detalle, con los diagramas, está en [docs/arquitectura.md](docs/arquitectura
 
 ### Lo que agregué sin que lo pidieran
 
-- El vencimiento y el aprobador se ven mientras se llena el formulario.
-- El listado busca por caso, cliente, documento, factura o pieza, y filtra por quién debe aprobar.
+- El vencimiento y el aprobador se ven mientras se llena el formulario, con una línea de tiempo que muestra si la pieza está cubierta.
+- El listado muestra cuántos casos y cuánta plata tiene por decidir cada aprobador. Un clic filtra los suyos.
+- El listado busca por caso, cliente, documento, factura o pieza.
 - El listado filtrado se exporta a un CSV que abre bien en Excel en español.
 
 ## Supuestos
@@ -116,7 +117,8 @@ backend/src/main/java/co/concesionario/garantias
   datos/        SQL
   web/          API REST, validación, errores y CSV
 frontend/src/app
-  listado/  nueva/  detalle/
+  listado/  nueva/  detalle/    una carpeta por pantalla
+  linea-garantia.ts             la línea de tiempo de la garantía
 docs/
   arquitectura.md      diagramas y decisiones
   presentacion.html    presentación del proyecto, se abre en el navegador

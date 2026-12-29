@@ -62,6 +62,12 @@ export const NOMBRE_APROBADOR: Record<Aprobador, string> = {
   GERENCIA: 'Gerencia',
 };
 
+/** Para usar dentro de una frase: "la debe aprobar el jefe de repuestos". */
+export const APROBADOR_EN_FRASE: Record<Aprobador, string> = {
+  JEFE_REPUESTOS: 'el jefe de repuestos',
+  GERENCIA: 'gerencia',
+};
+
 export const NOMBRE_TIPO: Record<TipoPieza, string> = {
   BATERIA: 'Batería',
   OTRA: 'Otra pieza',

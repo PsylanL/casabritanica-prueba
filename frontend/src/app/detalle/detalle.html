@@ -9,80 +9,119 @@
     <a routerLink="/solicitudes">Volver al listado</a>
   </div>
 
-  @if (aviso(); as mensaje) {
-    <p class="aviso" role="alert">{{ mensaje }}</p>
-  }
-
   <div class="columnas">
-    <section class="panel">
-      <h2>Datos de la solicitud</h2>
-      <dl>
-        <dt>Cliente</dt>
-        <dd>{{ s.clienteNombre }}, documento {{ s.clienteDocumento }}</dd>
-        <dt>Factura</dt>
-        <dd>{{ s.facturaNumero }} del {{ s.facturaFecha | date: 'dd/MM/yyyy' }}</dd>
-        <dt>Pieza</dt>
-        <dd>{{ s.piezaReferencia }} ({{ nombreTipo[s.piezaTipo] }})</dd>
-        <dt>Valor</dt>
-        <dd>{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
-        <dt>Garantía</dt>
-        <dd>{{ s.mesesGarantia }} meses, hasta el {{ s.garantiaVence | date: 'dd/MM/yyyy' }}</dd>
-        <dt>Falla</dt>
-        <dd class="parrafo">{{ s.descripcionFalla }}</dd>
-        <dt>Registrada</dt>
-        <dd>{{ s.creadoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}</dd>
-      </dl>
-    </section>
+    <article class="panel">
+      <section class="pieza">
+        <div>
+          <h2>{{ s.piezaReferencia }}</h2>
+          <p class="suave">{{ nombreTipo[s.piezaTipo] }}</p>
+        </div>
+        <p class="valor">{{ s.valor | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</p>
+        <p class="falla">{{ s.descripcionFalla }}</p>
+      </section>
 
-    <section class="panel">
+      <section>
+        <h2>Garantía de {{ s.mesesGarantia }} meses</h2>
+        <app-linea-garantia
+          [desde]="s.facturaFecha"
+          [hasta]="s.garantiaVence"
+          [evaluada]="registrada()"
+          etiqueta="Registrada"
+        />
+      </section>
+
+      <dl>
+        <div>
+          <dt>Cliente</dt>
+          <dd>{{ s.clienteNombre }}</dd>
+        </div>
+        <div>
+          <dt>Documento</dt>
+          <dd>{{ s.clienteDocumento }}</dd>
+        </div>
+        <div>
+          <dt>Factura</dt>
+          <dd>{{ s.facturaNumero }}</dd>
+        </div>
+        <div>
+          <dt>Registrada</dt>
+          <dd>{{ s.creadoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <section class="panel decision">
+      @if (aviso(); as mensaje) {
+        <p class="aviso" role="alert">{{ mensaje }}</p>
+      }
       @if (s.estado === 'PENDIENTE') {
-        <h2>La debe aprobar: {{ nombreAprobador[s.aprobador] }}</h2>
-        <form [formGroup]="formulario">
-          <app-campo etiqueta="Su cargo" [error]="errores()['rol']">
-            <select formControlName="rol">
-              <option value="" disabled>Elija su cargo</option>
-              <option value="JEFE_REPUESTOS">Jefe de repuestos</option>
-              <option value="GERENCIA">Gerencia</option>
-            </select>
-          </app-campo>
-          <app-campo etiqueta="Su nombre" [error]="errores()['nombre']">
-            <input formControlName="nombre" maxlength="120" autocomplete="name" />
-          </app-campo>
-          <app-campo etiqueta="Motivo, si la rechaza" [error]="errores()['motivo']">
-            <textarea formControlName="motivo" rows="3" maxlength="1000"></textarea>
-          </app-campo>
-          <div class="acciones">
-            <button
-              class="boton principal"
-              type="button"
-              [disabled]="enviando()"
-              (click)="decidir('APROBAR', s)"
-            >
+        <h2>Debe aprobar {{ aprobadorEnFrase[s.aprobador] }}</h2>
+        <form [formGroup]="formulario" (ngSubmit)="decidir(s)">
+          <div class="opciones" role="radiogroup" aria-label="Decisión">
+            <label>
+              <input
+                type="radio"
+                name="accion"
+                [checked]="accion() === 'APROBAR'"
+                (change)="elegir('APROBAR')"
+              />
               Aprobar
-            </button>
-            <button
-              class="boton peligro"
-              type="button"
-              [disabled]="enviando()"
-              (click)="decidir('RECHAZAR', s)"
-            >
+            </label>
+            <label class="rechazo">
+              <input
+                type="radio"
+                name="accion"
+                [checked]="accion() === 'RECHAZAR'"
+                (change)="elegir('RECHAZAR')"
+              />
               Rechazar
-            </button>
+            </label>
           </div>
+          @if (accion()) {
+            <div class="datos-decision">
+              @if (accion() === 'RECHAZAR') {
+                <app-campo etiqueta="Motivo del rechazo" [error]="errores()['motivo']">
+                  <textarea formControlName="motivo" rows="3" maxlength="1000"></textarea>
+                </app-campo>
+              }
+              <app-campo etiqueta="Su cargo" [error]="errores()['rol']">
+                <select formControlName="rol">
+                  <option value="" disabled>Elija su cargo</option>
+                  <option value="JEFE_REPUESTOS">Jefe de repuestos</option>
+                  <option value="GERENCIA">Gerencia</option>
+                </select>
+              </app-campo>
+              <app-campo etiqueta="Su nombre" [error]="errores()['nombre']">
+                <input formControlName="nombre" maxlength="120" autocomplete="name" />
+              </app-campo>
+              <button class="boton" type="submit" [disabled]="enviando()">
+                {{ accion() === 'APROBAR' ? 'Confirmar aprobación' : 'Confirmar rechazo' }}
+              </button>
+              <p class="suave">La decisión no se puede cambiar después.</p>
+            </div>
+          }
         </form>
       } @else {
-        <h2>Decisión</h2>
+        <h2>{{ nombreEstado[s.estado] }} por {{ s.decididoPor }}</h2>
         <p>
-          {{ nombreEstado[s.estado] }} por <strong>{{ s.decididoPor }}</strong> ({{
-            nombreAprobador[s.aprobador]
-          }}) el {{ s.decididoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}.
+          {{ nombreAprobador[s.aprobador] }},
+          {{ s.decididoEn | date: 'dd/MM/yyyy h:mm a' : horaColombia }}
         </p>
         @if (s.motivoRechazo) {
-          <p class="parrafo"><strong>Motivo:</strong> {{ s.motivoRechazo }}</p>
+          <p class="falla">{{ s.motivoRechazo }}</p>
         }
       }
     </section>
   </div>
 } @else {
-  <p class="suave">Cargando la solicitud</p>
+  <div role="status">
+    <span class="solo-lector">Cargando la solicitud</span>
+    <div class="encabezado"><i class="hueso titulo"></i></div>
+    <div class="columnas">
+      <div class="panel huesos">
+        <i class="hueso titulo"></i><i class="hueso"></i><i class="hueso"></i><i class="hueso"></i>
+      </div>
+      <div class="panel huesos"><i class="hueso"></i><i class="hueso"></i></div>
+    </div>
+  </div>
 }

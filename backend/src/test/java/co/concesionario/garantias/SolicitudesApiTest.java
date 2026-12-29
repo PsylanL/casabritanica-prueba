@@ -23,7 +23,9 @@ import java.util.concurrent.Future;
 
 import co.concesionario.garantias.aplicacion.ServicioSolicitudes;
 import co.concesionario.garantias.datos.Filtro;
+import co.concesionario.garantias.datos.RepositorioSolicitudes;
 import co.concesionario.garantias.dominio.Aprobador;
+import co.concesionario.garantias.dominio.Cobertura;
 import co.concesionario.garantias.dominio.NuevaSolicitud;
 import co.concesionario.garantias.dominio.ReglaIncumplida;
 import co.concesionario.garantias.dominio.ReglaIncumplida.Codigo;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -66,6 +69,9 @@ class SolicitudesApiTest {
 
 	@Autowired
 	ServicioSolicitudes servicio;
+
+	@Autowired
+	RepositorioSolicitudes repositorio;
 
 	@Autowired
 	JdbcClient jdbc;
@@ -193,6 +199,27 @@ class SolicitudesApiTest {
 			.andExpect(jsonPath("$.aprobador").value(nullValue()));
 	}
 
+	@ParameterizedTest(name = "valor {0}")
+	@ValueSource(strings = { "0", "-500", "1000000000000" })
+	void anticiparTambienRechazaValoresInvalidos(String valor) throws Exception {
+		mvc.perform(get("/api/cobertura?facturaFecha=2026-10-01&piezaTipo=OTRA").param("valor", valor))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"));
+	}
+
+	@Test
+	void losErroresDeSpringTambienTienenCodigo() throws Exception {
+		mvc.perform(get("/api/cobertura?piezaTipo=OTRA"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.codigo").value("DATOS_INVALIDOS"));
+		mvc.perform(get("/api/no-existe"))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.codigo").value("RUTA_NO_EXISTE"));
+		mvc.perform(post("/api/solicitudes").contentType(MediaType.TEXT_PLAIN).content("hola"))
+			.andExpect(status().isUnsupportedMediaType())
+			.andExpect(jsonPath("$.codigo").value("FORMATO_NO_ADMITIDO"));
+	}
+
 	@Test
 	void elCsvAbreEnExcelYNoEjecutaFormulas() throws Exception {
 		servicio.registrar(new NuevaSolicitud("1", "=HYPERLINK(\"http://malo\")", "FV-1", LocalDate.of(2026, 10, 1),
@@ -207,6 +234,30 @@ class SolicitudesApiTest {
 			.contains("\"'=HYPERLINK(\"\"http://malo\"\")\"")
 			.contains("\"Fuga; ruido\"")
 			.contains("\"2026-12-28 22:30\"");
+	}
+
+	@Test
+	void unNombreDeBlancosInvisiblesCuentaComoVacio() throws Exception {
+		registrar("FV-1", "2026-10-01", "P-1", "OTRA", "100000");
+		String cuerpo = """
+				{"accion": "APROBAR", "rol": "JEFE_REPUESTOS", "nombre": "%s"}
+				""";
+		for (int blanco : new int[] { 0x2003, 0x00A0, 0x200B }) {
+			mvc.perform(post("/api/solicitudes/1/decision").contentType(MediaType.APPLICATION_JSON)
+				.content(cuerpo.formatted(Character.toString(blanco))))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errores.nombre").value("Escriba su nombre."));
+		}
+	}
+
+	/** Va directo al repositorio para no depender de que dos hilos coincidan. */
+	@Test
+	void laBaseDeDatosImpideElDuplicadoAunqueNadieConsulteAntes() {
+		NuevaSolicitud nueva = new NuevaSolicitud("1", "Marta Ríos", "FV-1", LocalDate.of(2026, 10, 1), "P-1",
+				TipoPieza.OTRA, 100, "Falla");
+		Cobertura cobertura = new Cobertura(12, LocalDate.of(2027, 10, 1), true);
+		assertThat(repositorio.insertar(nueva, cobertura, Aprobador.JEFE_REPUESTOS, Instant.EPOCH)).isPresent();
+		assertThat(repositorio.insertar(nueva, cobertura, Aprobador.JEFE_REPUESTOS, Instant.EPOCH)).isEmpty();
 	}
 
 	@Test

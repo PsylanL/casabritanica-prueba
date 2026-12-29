@@ -263,7 +263,7 @@
     <div class="cabecera"><span>Garantías de repuestos</span><span>El punto de partida</span></div>
     <div class="cuerpo">
       <div><span class="etiqueta hoy">Hoy</span></div>
-      <h2>Las garantías de repuestos viven en un Excel</h2>
+      <h2>Las garantías de repuestos se manejan en un Excel</h2>
       <div class="dos parejo">
         <div class="col">
           <div class="bloque hoy">
@@ -424,7 +424,7 @@
           <div class="bloque app">
             <span class="etiqueta app" style="align-self:flex-start">Con la aplicación</span>
             <ul class="lista">
-              <li>Hasta $2.000.000 aprueba el jefe de repuestos. Por encima aprueba la gerencia general. Un valor de $2.000.000 exactos va al jefe de repuestos.</li>
+              <li>Hasta $2.000.000 aprueba el jefe de repuestos. Por encima aprueba la gerencia. Un valor de $2.000.000 exactos va al jefe de repuestos.</li>
               <li>Un rechazo exige un motivo.</li>
               <li>La decisión es un solo UPDATE condicional. Dos decisiones simultáneas no se sobrescriben.</li>
               <li>El listado filtra por estado y por quién debe aprobar. Busca por caso, factura, repuesto, documento o nombre.</li>
@@ -473,7 +473,7 @@
         <div class="caja"><b>Base de datos</b><span>PostgreSQL 17, con la restricción única</span></div>
       </div>
       <div class="tarjetas">
-        <div class="tarjeta"><h3>Spring Boot y no FastAPI</h3>Los tipos estrictos y las transacciones integradas sirven para aprobaciones y dinero. Spring Security permite agregar login después. FastAPI habría sido menos código.</div>
+        <div class="tarjeta"><h3>Spring Boot y no FastAPI</h3>El compilador obliga a cubrir cada estado y cada tipo, y aquí se aprueba dinero. Spring Security permite agregar login después. FastAPI habría sido menos código.</div>
         <div class="tarjeta"><h3>SQL directo, sin JPA</h3>Hay una sola tabla. El SQL muestra las reglas a la vista. La restricción única de PostgreSQL hace cumplir la regla principal, y varios concesionarios podrían compartir la base.</div>
         <div class="tarjeta"><h3>Historia y pruebas</h3>Cada solicitud guarda los meses, el vencimiento y el aprobador que se aplicaron. Un cambio de política no altera casos anteriores. Las pruebas cubren los límites de fecha y valor, y los casos simultáneos corren contra un PostgreSQL real.</div>
       </div>
@@ -481,7 +481,7 @@
     <aside class="notas" data-tiempo="60 s">
       <p>Esta lámina es para el equipo técnico. Si la audiencia es solo de negocio, lea el título y el diagrama y siga.</p>
       <p>La razón del stack es una sola. Es el que ustedes ya usan, así lo pueden revisar y mantener.</p>
-      <p>Reconozca el costo. FastAPI habría sido menos código. Spring Boot se eligió por los tipos, las transacciones y el camino hacia el login.</p>
+      <p>Reconozca el costo. FastAPI habría sido menos código. Spring Boot se eligió por los tipos y por el camino hacia el login.</p>
       <p>Cierre con las pruebas. Los casos simultáneos se prueban contra un PostgreSQL real.</p>
     </aside>
   </section>
